@@ -3,7 +3,7 @@
     "$id": "https://psma.com/fas/utils.json",
     "$comment": "SPDX-License-Identifier: MIT",
     "title": "FAS utils",
-    "description": "Definitions shared by the FAS (Filter Agnostic Structure) families. Anything shared with another module lives in PEAS and is $ref-ed from here (the RF band / attenuation / power-rating types are PEAS rfBandBase, rfAttenuationPoint, rfPowerRating); nothing here is referenced from outside FAS.",
+    "description": "Definitions shared by the FAS (Filter Agnostic Structure) families. Anything shared with another module lives in PEAS and is $ref-ed from here (e.g. PEAS rfAttenuationPoint); nothing here is referenced from outside FAS.",
     "$defs": {
         "family": {
             "title": "filterFamily",
@@ -11,8 +11,7 @@
             "type": "string",
             "enum": [
                 "powerLineFilter",
-                "signalLineFilter",
-                "rfFilter"
+                "signalLineFilter"
             ]
         },
         "manufacturerInfoBase": {

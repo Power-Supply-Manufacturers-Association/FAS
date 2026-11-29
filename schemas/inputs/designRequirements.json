@@ -20,9 +20,6 @@
                 },
                 "signalLineFilter": {
                     "$ref": "#/$defs/signalLineFilterRequirements"
-                },
-                "rfFilter": {
-                    "$ref": "#/$defs/rfFilterRequirements"
                 }
             },
             "required": [
@@ -47,11 +44,6 @@
                                     "required": [
                                         "signalLineFilter"
                                     ]
-                                },
-                                {
-                                    "required": [
-                                        "rfFilter"
-                                    ]
                                 }
                             ]
                         }
@@ -74,39 +66,6 @@
                                 {
                                     "required": [
                                         "powerLineFilter"
-                                    ]
-                                },
-                                {
-                                    "required": [
-                                        "rfFilter"
-                                    ]
-                                }
-                            ]
-                        }
-                    }
-                },
-                {
-                    "if": {
-                        "properties": {
-                            "family": {
-                                "const": "rfFilter"
-                            }
-                        },
-                        "required": [
-                            "family"
-                        ]
-                    },
-                    "then": {
-                        "not": {
-                            "anyOf": [
-                                {
-                                    "required": [
-                                        "powerLineFilter"
-                                    ]
-                                },
-                                {
-                                    "required": [
-                                        "signalLineFilter"
                                     ]
                                 }
                             ]
@@ -166,36 +125,6 @@
                 },
                 "maximumCutOffFrequency": {
                     "description": "Highest acceptable cut-off frequency, in Hz.",
-                    "type": "number",
-                    "exclusiveMinimum": 0
-                }
-            }
-        },
-        "rfFilterRequirements": {
-            "title": "rfFilterRequirements",
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-                "response": {
-                    "description": "Required filter response (part-side anchor: rfFilter.json response).",
-                    "$ref": "../rfFilter.json#/$defs/response"
-                },
-                "passband": {
-                    "description": "Band the filter must pass, in Hz (minimum / maximum = band edges).",
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
-                },
-                "maximumInsertionLoss": {
-                    "description": "Largest acceptable pass-band insertion loss, in dB.",
-                    "type": "number",
-                    "exclusiveMinimum": 0
-                },
-                "characteristicImpedance": {
-                    "description": "Required port impedance, in ohms.",
-                    "type": "number",
-                    "exclusiveMinimum": 0
-                },
-                "minimumPowerRating": {
-                    "description": "Smallest acceptable RF power rating, in W.",
                     "type": "number",
                     "exclusiveMinimum": 0
                 }

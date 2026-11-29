@@ -1,8 +1,9 @@
 # FAS schema reference
 
 Filter Agnostic Structure, JSON Schema draft 2020-12, `$id` base `https://psma.com/fas/`.
-Created 2026-11-29 (Alf's approval of `TAS/docs/proposals/2026-11-29-filters.md`; RF filters
-live here rather than in RFAS, by his choice).
+Created 2026-11-29 (Alf's approval of `TAS/docs/proposals/2026-11-29-filters.md`). The same day
+Alf moved RF filters (`rfFilter`) to RFAS: FAS is the EMI-filter module (IEC 60939 world), RFAS
+the RF module.
 
 ## Document and record shape
 
@@ -14,16 +15,15 @@ is the empty pre-sourcing seed `{}`:
 |---|---|---|
 | `powerLineFilter` | `powerLineFilter.json` | EMI power-line filter module (chassis, PCB, IEC inlet). **Provisional field set**, see the TODO below. |
 | `signalLineFilter` | `signalLineFilter.json` | Feedthrough / signal-line EMI filter: pi, T, L, LC networks and arrays. |
-| `rfFilter` | `rfFilter.json` | RF low-pass, high-pass, band-pass, band-stop filters, diplexers, multiplexers. |
 
 Every FAS document is also a PEAS document under the `filter` discriminator; PEAS pins
 `inputs.designRequirements` to `https://psma.com/fas/inputs/designRequirements.json`. A catalogue
 record is `{"filter": {"<family>": {...}}}` in `TAS/data/filters.ndjson` (created when data is
 loaded). Boundaries: simple 3-terminal feedthrough capacitors stay CAS; filtered connectors stay
-CONAS; baluns are MAS; antennas are RFAS.
+CONAS; baluns are MAS; RF filters and antennas are RFAS (`{"rf": {"rfFilter" | "antenna": ...}}`).
 
 Each family object is `{manufacturerInfo, distributorsInfo, substitutesInfo}`, closed, or the
-empty kind-naming seed `{}` (e.g. `{"filter": {"rfFilter": {}}}`). `manufacturerInfo` is the PEAS
+empty kind-naming seed `{}` (e.g. `{"filter": {"signalLineFilter": {}}}`). `manufacturerInfo` is the PEAS
 manufacturerInfo fields (by pointer, `utils.json#/$defs/manufacturerInfoBase`, `name` required)
 plus a required `datasheetInfo`, sealed with `unevaluatedProperties: false`. `datasheetInfo` is
 closed with `part` required:
@@ -38,45 +38,9 @@ closed with `part` required:
 
 ## Units
 
-SI, with the documented exceptions shared with the PEAS RF types: losses, attenuation, ripple
-and rejection in **dB** (positive magnitudes as printed: "return loss < -10 dB" is stored as
-`returnLoss.minimum = 10`), temperatures in °C. A sheet printing dBm is converted to W
-(P = 10^(dBm/10) mW). `dimensionWithTolerance` keeps the sheet's columns: `minimum` = Min.,
+SI, with the documented exception shared with the PEAS RF types: attenuation and insertion loss
+in **dB** (positive magnitudes as printed), temperatures in °C. `dimensionWithTolerance` keeps the sheet's columns: `minimum` = Min.,
 `nominal` = Typ., `maximum` = Max.
-
-## rfFilter
-
-`electrical` (closed):
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `response` | string (enum: `lowPass`, `highPass`, `bandPass`, `bandStop`, `diplexer`, `multiplexer`; `$defs/response`) | No | Filter response. Anchor of the requirement-side `response`. |
-| `technology` | string (enum: `ltcc`, `lumpedLc`, `ceramicMonoblock`, `saw`, `baw`, `thinFilm`, `cavity`, `microstrip`) | No | Construction, only when the sheet states it. |
-| `characteristicImpedance` | number | No | Port impedance, in ohms. |
-| `passbands` | array of `passband` | No | Pass-band performance, one entry per band / datasheet column. |
-| `cutOffFrequency` | number | No | -3 dB edge, in Hz, when printed as a figure of its own. |
-| `attenuationPoints` | array of PEAS `rfAttenuationPoint` | No | Stop-band rejection rows. |
-| `powerRatings` | array of PEAS `rfPowerRating` | No | RF power handling, one entry per printed temperature / signal condition. |
-
-`passbands[]` items (`rfFilterPassband`) are PEAS `rfBandBase` (`frequency` required: band edges in
-Hz, `nominal` only for a printed centre frequency; `name`, `insertionLoss`, `returnLoss`, `vswr`)
-plus the fields below, sealed with `unevaluatedProperties: false`. A sheet that prints VSWR uses
-`vswr`; return loss and VSWR are never converted into each other.
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `passbandRipple` | dimensionWithTolerance | No | Pass-band ripple, in dB. |
-| `groupDelay` | dimensionWithTolerance | No | Group delay, in s. |
-
-`attenuationPoints[]` is PEAS `rfAttenuationPoint` (`frequency`: a point in `nominal` or a range in
-`minimum`/`maximum`, Hz; `attenuation` in dB, `minimum` = guaranteed, `nominal` = typical).
-`powerRatings[]` is PEAS `rfPowerRating` (`power` in W, optional `temperature` in °C and
-`signal` ∈ `continuousWave`, `peak`, `average`). S-parameters are not stored (a future pointer via
-PEAS `sParameterReference`).
-
-Example: `examples/01_rf_filter_johanson_0400lp15a0122001e.json` (Johanson 0400LP15A0122001E,
-values read from the maker's sheet on 2026-11-29; `technology` and `characteristicImpedance` are
-left out because the sheet does not state them as spec rows).
 
 ## signalLineFilter
 
@@ -150,8 +114,8 @@ or test system):
 ## inputs
 
 `inputs.json`: `designRequirements` (required) and `operatingPoints[]` (each: `conditions`
-required, PEAS operatingConditions; `name`, `lineVoltage` V, `lineCurrent` A, `frequency` Hz,
-`inputPower` W).
+required, PEAS operatingConditions; `name`, `lineVoltage` V, `lineCurrent` A, `frequency` (Hz,
+the frequency attenuation is evaluated at).
 
 `inputs/designRequirements.json`: allOf PEAS `designRequirementsBase` plus `family` (required,
 `utils.json#/$defs/family`) and one requirement sub-object named after the family; a sub-object
@@ -161,7 +125,6 @@ for another family is rejected. Sealed with top-level `unevaluatedProperties: fa
 |---|---|
 | `powerLineFilter` | `minimumRatedVoltageAC` (V), `minimumRatedVoltageDC` (V), `minimumRatedCurrent` (A), `ambientTemperature` (°C) |
 | `signalLineFilter` | `numberOfLines`, `minimumRatedVoltageDC` (V), `minimumRatedCurrent` (A), `maximumCutOffFrequency` (Hz) |
-| `rfFilter` | `response` (anchor `rfFilter.json#/$defs/response`), `passband` (Hz, dimensionWithTolerance), `maximumInsertionLoss` (dB), `characteristicImpedance` (Ω), `minimumPowerRating` (W) |
 
 ## outputs
 

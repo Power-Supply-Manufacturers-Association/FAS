@@ -3,7 +3,7 @@
     "$id": "https://psma.com/fas/FAS.json",
     "$comment": "SPDX-License-Identifier: MIT",
     "title": "FAS",
-    "description": "Filter Agnostic Structure (FAS). A document carries inputs, one `filter` part (EMI power-line filter, signal-line / feedthrough EMI filter or RF filter, discriminated inside it by its family key), and outputs. Every valid FAS document is also a valid PEAS document (the `filter` branch).",
+    "description": "Filter Agnostic Structure (FAS). A document carries inputs, one `filter` part (EMI power-line filter or signal-line / feedthrough EMI filter, discriminated inside it by its family key), and outputs. Every valid FAS document is also a valid PEAS document (the `filter` branch).",
     "type": "object",
     "additionalProperties": false,
     "properties": {

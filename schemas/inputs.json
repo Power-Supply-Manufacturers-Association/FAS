@@ -40,24 +40,19 @@
                     "$ref": "https://psma.com/peas/inputs/operatingConditions.json"
                 },
                 "lineVoltage": {
-                    "description": "Line voltage at this point (power- / signal-line filters), RMS for AC, in V.",
+                    "description": "Line voltage at this point, RMS for AC, in V.",
                     "type": "number",
                     "minimum": 0
                 },
                 "lineCurrent": {
-                    "description": "Current per line at this point (power- / signal-line filters), RMS, in A.",
+                    "description": "Current per line at this point, RMS, in A.",
                     "type": "number",
                     "minimum": 0
                 },
                 "frequency": {
-                    "description": "Signal frequency at this point (RF filters), in Hz.",
+                    "description": "Frequency at which attenuation is evaluated at this point, in Hz.",
                     "type": "number",
                     "exclusiveMinimum": 0
-                },
-                "inputPower": {
-                    "description": "RF input power at this point, in W.",
-                    "type": "number",
-                    "minimum": 0
                 }
             },
             "required": [
