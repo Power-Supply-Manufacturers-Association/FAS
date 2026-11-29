@@ -1,0 +1,52 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://psma.com/fas/outputs.json",
+    "$comment": "SPDX-License-Identifier: MIT",
+    "title": "outputs",
+    "description": "Outputs computed for one operating point of a FAS part. Each block carries the PEAS outputBase {origin, methodUsed} provenance shell, sealed with unevaluatedProperties:false. The FAS document holds an array of these; outputs[i] aligns positionally with inputs.operatingPoints[i].",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "attenuation": {
+            "description": "Attenuation the filter provides at the operating point's frequency.",
+            "$ref": "#/$defs/attenuationOutput"
+        }
+    },
+    "$defs": {
+        "attenuationOutput": {
+            "title": "attenuationOutput",
+            "allOf": [
+                {
+                    "$ref": "https://psma.com/peas/outputs/outputBase.json"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "frequency": {
+                            "description": "Frequency of the result, in Hz.",
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                        },
+                        "attenuation": {
+                            "description": "Attenuation (insertion loss) at `frequency`, in dB (positive).",
+                            "type": "number"
+                        },
+                        "mode": {
+                            "description": "Common- or differential-mode, for a line filter.",
+                            "type": "string",
+                            "enum": [
+                                "commonMode",
+                                "differentialMode"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "frequency",
+                        "attenuation"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        }
+    }
+}

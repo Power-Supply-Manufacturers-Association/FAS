@@ -1,0 +1,16 @@
+{
+    "inputs": {
+        "designRequirements": {
+            "name": "Single-phase mains inlet filter",
+            "family": "powerLineFilter",
+            "powerLineFilter": {
+                "minimumRatedVoltageAC": 250,
+                "minimumRatedCurrent": 6,
+                "ambientTemperature": 40
+            }
+        }
+    },
+    "filter": {
+        "powerLineFilter": {}
+    }
+}

@@ -1,0 +1,68 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://psma.com/fas/inputs.json",
+    "$comment": "SPDX-License-Identifier: MIT",
+    "title": "inputs",
+    "description": "The inputs used to select or evaluate a filter: design requirements plus operating points.",
+    "type": "object",
+    "properties": {
+        "operatingPoints": {
+            "description": "Operating points the part must satisfy.",
+            "title": "operatingPoints",
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/operatingPoint"
+            },
+            "minItems": 1
+        },
+        "designRequirements": {
+            "description": "Data describing the design requirements.",
+            "title": "designRequirements",
+            "$ref": "./inputs/designRequirements.json"
+        }
+    },
+    "required": [
+        "designRequirements"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+        "operatingPoint": {
+            "title": "filterOperatingPoint",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "name": {
+                    "description": "Label of this operating point.",
+                    "type": "string"
+                },
+                "conditions": {
+                    "description": "Ambient temperature, humidity and cooling.",
+                    "$ref": "https://psma.com/peas/inputs/operatingConditions.json"
+                },
+                "lineVoltage": {
+                    "description": "Line voltage at this point (power- / signal-line filters), RMS for AC, in V.",
+                    "type": "number",
+                    "minimum": 0
+                },
+                "lineCurrent": {
+                    "description": "Current per line at this point (power- / signal-line filters), RMS, in A.",
+                    "type": "number",
+                    "minimum": 0
+                },
+                "frequency": {
+                    "description": "Signal frequency at this point (RF filters), in Hz.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "inputPower": {
+                    "description": "RF input power at this point, in W.",
+                    "type": "number",
+                    "minimum": 0
+                }
+            },
+            "required": [
+                "conditions"
+            ]
+        }
+    }
+}

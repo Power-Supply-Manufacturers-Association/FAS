@@ -1,0 +1,155 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://psma.com/fas/signalLineFilter.json",
+    "$comment": "SPDX-License-Identifier: MIT",
+    "title": "signalLineFilter",
+    "description": "Feedthrough / signal-line EMI filter: a multi-element pi, T, L or LC filter (or an array of them) for signal and low-power DC lines. Simple 3-terminal feedthrough capacitors stay CAS; filtered connectors stay CONAS.",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "manufacturerInfo": {
+            "$ref": "#/$defs/manufacturerInfo"
+        },
+        "distributorsInfo": {
+            "description": "Where to buy this part.",
+            "type": "array",
+            "items": {
+                "$ref": "https://psma.com/peas/utils.json#/$defs/distributorInfo"
+            }
+        },
+        "substitutesInfo": {
+            "description": "Parts that can replace this one.",
+            "type": "array",
+            "items": {
+                "$ref": "https://psma.com/peas/utils.json#/$defs/substituteInfo"
+            }
+        }
+    },
+    "anyOf": [
+        {
+            "required": [
+                "manufacturerInfo"
+            ]
+        },
+        {
+            "description": "Kind-naming pre-sourcing seed: an empty family object, whose requirements live in the enclosing document's inputs.designRequirements.",
+            "maxProperties": 0
+        }
+    ],
+    "$defs": {
+        "manufacturerInfo": {
+            "title": "signalLineFilterManufacturerInfo",
+            "allOf": [
+                {
+                    "$ref": "./utils.json#/$defs/manufacturerInfoBase"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "datasheetInfo": {
+                            "$ref": "#/$defs/datasheetInfo"
+                        }
+                    },
+                    "required": [
+                        "datasheetInfo"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "datasheetInfo": {
+            "title": "signalLineFilterDatasheetInfo",
+            "description": "Everything read from the datasheet. Only `part` is required, so a partially sourced record still validates.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "part": {
+                    "$ref": "#/$defs/part"
+                },
+                "electrical": {
+                    "$ref": "#/$defs/electrical"
+                },
+                "thermal": {
+                    "$ref": "./utils.json#/$defs/thermal"
+                },
+                "mechanical": {
+                    "$ref": "./utils.json#/$defs/mechanical"
+                },
+                "provenance": {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/provenance"
+                }
+            },
+            "required": [
+                "part"
+            ]
+        },
+        "part": {
+            "title": "signalLineFilterPart",
+            "allOf": [
+                {
+                    "$ref": "./utils.json#/$defs/part"
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "electrical": {
+            "title": "signalLineFilterElectrical",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "topology": {
+                    "description": "Filter network.",
+                    "type": "string",
+                    "enum": [
+                        "pi",
+                        "t",
+                        "l",
+                        "lc",
+                        "feedthrough",
+                        "array"
+                    ]
+                },
+                "numberOfLines": {
+                    "description": "Number of filtered lines in the package.",
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "capacitance": {
+                    "description": "Filter capacitance per line, in F.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "ratedVoltageDC": {
+                    "description": "Rated DC voltage, in V.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "ratedCurrent": {
+                    "description": "Rated current per line, in A.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "dcResistance": {
+                    "description": "DC resistance per line, in ohms.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "insulationResistance": {
+                    "description": "Minimum insulation resistance, in ohms.",
+                    "type": "number",
+                    "minimum": 0
+                },
+                "cutOffFrequency": {
+                    "description": "Cut-off frequency at the printed attenuation (normally 3 dB), in Hz.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "attenuationPoints": {
+                    "description": "Attenuation vs frequency rows, in dB (positive).",
+                    "type": "array",
+                    "items": {
+                        "$ref": "https://psma.com/peas/utils.json#/$defs/rfAttenuationPoint"
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,205 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://psma.com/fas/inputs/designRequirements.json",
+    "$comment": "SPDX-License-Identifier: MIT",
+    "title": "designRequirements",
+    "description": "The requirements a FAS part must meet. Built on the PEAS designRequirementsBase mixin with a `family` discriminator; the family's own requirements sit in a sub-object named after the family, and a sub-object for another family is rejected. Closed via top-level unevaluatedProperties.",
+    "allOf": [
+        {
+            "$ref": "https://psma.com/peas/utils.json#/$defs/designRequirementsBase"
+        },
+        {
+            "type": "object",
+            "properties": {
+                "family": {
+                    "description": "The kind of filter required. Aligns with the family key inside `filter`.",
+                    "$ref": "../utils.json#/$defs/family"
+                },
+                "powerLineFilter": {
+                    "$ref": "#/$defs/powerLineFilterRequirements"
+                },
+                "signalLineFilter": {
+                    "$ref": "#/$defs/signalLineFilterRequirements"
+                },
+                "rfFilter": {
+                    "$ref": "#/$defs/rfFilterRequirements"
+                }
+            },
+            "required": [
+                "family"
+            ],
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "family": {
+                                "const": "powerLineFilter"
+                            }
+                        },
+                        "required": [
+                            "family"
+                        ]
+                    },
+                    "then": {
+                        "not": {
+                            "anyOf": [
+                                {
+                                    "required": [
+                                        "signalLineFilter"
+                                    ]
+                                },
+                                {
+                                    "required": [
+                                        "rfFilter"
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "family": {
+                                "const": "signalLineFilter"
+                            }
+                        },
+                        "required": [
+                            "family"
+                        ]
+                    },
+                    "then": {
+                        "not": {
+                            "anyOf": [
+                                {
+                                    "required": [
+                                        "powerLineFilter"
+                                    ]
+                                },
+                                {
+                                    "required": [
+                                        "rfFilter"
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "family": {
+                                "const": "rfFilter"
+                            }
+                        },
+                        "required": [
+                            "family"
+                        ]
+                    },
+                    "then": {
+                        "not": {
+                            "anyOf": [
+                                {
+                                    "required": [
+                                        "powerLineFilter"
+                                    ]
+                                },
+                                {
+                                    "required": [
+                                        "signalLineFilter"
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "unevaluatedProperties": false,
+    "$defs": {
+        "powerLineFilterRequirements": {
+            "title": "powerLineFilterRequirements",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "minimumRatedVoltageAC": {
+                    "description": "Smallest acceptable rated AC voltage, RMS, in V.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "minimumRatedVoltageDC": {
+                    "description": "Smallest acceptable rated DC voltage, in V.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "minimumRatedCurrent": {
+                    "description": "Smallest acceptable rated current per line at `ambientTemperature`, in A.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "ambientTemperature": {
+                    "description": "Ambient temperature the current requirement applies at, in degrees Celsius.",
+                    "type": "number"
+                }
+            }
+        },
+        "signalLineFilterRequirements": {
+            "title": "signalLineFilterRequirements",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "numberOfLines": {
+                    "description": "Required number of filtered lines.",
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "minimumRatedVoltageDC": {
+                    "description": "Smallest acceptable rated DC voltage, in V.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "minimumRatedCurrent": {
+                    "description": "Smallest acceptable rated current per line, in A.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "maximumCutOffFrequency": {
+                    "description": "Highest acceptable cut-off frequency, in Hz.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                }
+            }
+        },
+        "rfFilterRequirements": {
+            "title": "rfFilterRequirements",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "response": {
+                    "description": "Required filter response (part-side anchor: rfFilter.json response).",
+                    "$ref": "../rfFilter.json#/$defs/response"
+                },
+                "passband": {
+                    "description": "Band the filter must pass, in Hz (minimum / maximum = band edges).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "maximumInsertionLoss": {
+                    "description": "Largest acceptable pass-band insertion loss, in dB.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "characteristicImpedance": {
+                    "description": "Required port impedance, in ohms.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "minimumPowerRating": {
+                    "description": "Smallest acceptable RF power rating, in W.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                }
+            }
+        }
+    }
+}

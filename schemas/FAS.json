@@ -1,0 +1,36 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://psma.com/fas/FAS.json",
+    "$comment": "SPDX-License-Identifier: MIT",
+    "title": "FAS",
+    "description": "Filter Agnostic Structure (FAS). A document carries inputs, one `filter` part (EMI power-line filter, signal-line / feedthrough EMI filter or RF filter, discriminated inside it by its family key), and outputs. Every valid FAS document is also a valid PEAS document (the `filter` branch).",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "schemaVersion": {
+            "$ref": "https://psma.com/peas/utils.json#/$defs/schemaVersion"
+        },
+        "inputs": {
+            "description": "Design requirements and operating points for this part.",
+            "title": "inputs",
+            "$ref": "./inputs.json"
+        },
+        "filter": {
+            "description": "The filter part.",
+            "title": "filter",
+            "$ref": "./filter.json"
+        },
+        "outputs": {
+            "description": "Computed results per operating point. outputs[i] aligns positionally with inputs.operatingPoints[i].",
+            "title": "outputs",
+            "type": "array",
+            "items": {
+                "$ref": "./outputs.json"
+            }
+        }
+    },
+    "required": [
+        "inputs",
+        "filter"
+    ]
+}

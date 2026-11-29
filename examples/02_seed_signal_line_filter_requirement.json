@@ -1,0 +1,16 @@
+{
+    "inputs": {
+        "designRequirements": {
+            "name": "I/O line pi filter, 4 lines",
+            "family": "signalLineFilter",
+            "signalLineFilter": {
+                "numberOfLines": 4,
+                "minimumRatedVoltageDC": 16,
+                "minimumRatedCurrent": 0.1
+            }
+        }
+    },
+    "filter": {
+        "signalLineFilter": {}
+    }
+}

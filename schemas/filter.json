@@ -1,0 +1,44 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://psma.com/fas/filter.json",
+    "$comment": "SPDX-License-Identifier: MIT",
+    "title": "filter",
+    "description": "A filter part: the value of the `filter` field of a FAS (or PEAS) document. Exactly one family key (powerLineFilter | signalLineFilter | rfFilter), or an empty pre-sourcing seed. The key is the discriminator (the SAS / TDAS pattern), so the whole module needs ONE PEAS discriminator however many families it grows.",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "powerLineFilter": {
+            "description": "EMI power-line filter (provisional field set, see powerLineFilter.json).",
+            "$ref": "./powerLineFilter.json"
+        },
+        "signalLineFilter": {
+            "description": "Feedthrough / signal-line EMI filter.",
+            "$ref": "./signalLineFilter.json"
+        },
+        "rfFilter": {
+            "description": "RF filter.",
+            "$ref": "./rfFilter.json"
+        }
+    },
+    "oneOf": [
+        {
+            "description": "Pre-sourcing seed.",
+            "maxProperties": 0
+        },
+        {
+            "required": [
+                "powerLineFilter"
+            ]
+        },
+        {
+            "required": [
+                "signalLineFilter"
+            ]
+        },
+        {
+            "required": [
+                "rfFilter"
+            ]
+        }
+    ]
+}

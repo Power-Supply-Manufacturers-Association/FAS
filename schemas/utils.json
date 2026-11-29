@@ -1,0 +1,95 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://psma.com/fas/utils.json",
+    "$comment": "SPDX-License-Identifier: MIT",
+    "title": "FAS utils",
+    "description": "Definitions shared by the FAS (Filter Agnostic Structure) families. Anything shared with another module lives in PEAS and is $ref-ed from here (the RF band / attenuation / power-rating types are PEAS rfBandBase, rfAttenuationPoint, rfPowerRating); nothing here is referenced from outside FAS.",
+    "$defs": {
+        "family": {
+            "title": "filterFamily",
+            "description": "The FAS family discriminator: the name of the single key inside a `filter` object, repeated in designRequirements so a seed can say which kind of filter it needs before one is chosen.",
+            "type": "string",
+            "enum": [
+                "powerLineFilter",
+                "signalLineFilter",
+                "rfFilter"
+            ]
+        },
+        "manufacturerInfoBase": {
+            "title": "filterManufacturerInfoBase",
+            "description": "The PEAS manufacturerInfo fields, by JSON pointer. Open base: each family composes it with its own datasheetInfo by allOf and seals the result once with unevaluatedProperties:false.",
+            "type": "object",
+            "properties": {
+                "name": {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/name"
+                },
+                "reference": {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/reference"
+                },
+                "status": {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/status"
+                },
+                "description": {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/description"
+                },
+                "orderCode": {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/orderCode"
+                },
+                "datasheetUrl": {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/datasheetUrl"
+                },
+                "family": {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/family"
+                },
+                "series": {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/series"
+                }
+            },
+            "required": [
+                "name"
+            ]
+        },
+        "part": {
+            "title": "filterPartBase",
+            "description": "PEAS datasheetInfoPartBase (partNumber, series, case, description). Open base: families seal it.",
+            "allOf": [
+                {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/datasheetInfoPartBase"
+                }
+            ]
+        },
+        "thermal": {
+            "title": "filterThermal",
+            "description": "Operating temperature (PEAS datasheetInfoThermal), in degrees Celsius.",
+            "allOf": [
+                {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/datasheetInfoThermal"
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "mechanical": {
+            "title": "filterMechanical",
+            "description": "Body dimensions and weight (PEAS datasheetInfoMechanical: m, kg), plus the PEAS pinout and land pattern.",
+            "allOf": [
+                {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/datasheetInfoMechanical"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "pinout": {
+                            "description": "Per-terminal function map (shared PEAS type).",
+                            "$ref": "https://psma.com/peas/utils.json#/$defs/pinout"
+                        },
+                        "landPattern": {
+                            "description": "Manufacturer-recommended PCB land pattern (shared PEAS type).",
+                            "$ref": "https://psma.com/peas/utils.json#/$defs/landPattern"
+                        }
+                    }
+                }
+            ],
+            "unevaluatedProperties": false
+        }
+    }
+}

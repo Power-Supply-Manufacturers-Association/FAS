@@ -1,0 +1,189 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://psma.com/fas/powerLineFilter.json",
+    "$comment": "SPDX-License-Identifier: MIT",
+    "title": "powerLineFilter",
+    "description": "EMI power-line filter (an assembly of a common-mode choke, X and Y capacitors and usually a bleeder resistor, sold as one chassis / PCB / IEC-inlet module). PROVISIONAL: only the ratings every line-filter sheet prints are modelled here (rated AC / DC voltage, mains frequency, rated current vs ambient, insertion loss vs frequency per mode and test system). The rest of the drafted field list (line configuration, leakage current, hipot tests, choke inductance, X / Y capacitance, bleeder resistance, DC resistance, terminals, safety approvals, climatic category, MTBF, mounting type) was written from memory and is held back until it is checked against a fetched Schaffner and Würth datasheet; see docs/schema.md. No catalogue data is loaded before that check.",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "manufacturerInfo": {
+            "$ref": "#/$defs/manufacturerInfo"
+        },
+        "distributorsInfo": {
+            "description": "Where to buy this part.",
+            "type": "array",
+            "items": {
+                "$ref": "https://psma.com/peas/utils.json#/$defs/distributorInfo"
+            }
+        },
+        "substitutesInfo": {
+            "description": "Parts that can replace this one.",
+            "type": "array",
+            "items": {
+                "$ref": "https://psma.com/peas/utils.json#/$defs/substituteInfo"
+            }
+        }
+    },
+    "anyOf": [
+        {
+            "required": [
+                "manufacturerInfo"
+            ]
+        },
+        {
+            "description": "Kind-naming pre-sourcing seed: an empty family object, whose requirements live in the enclosing document's inputs.designRequirements.",
+            "maxProperties": 0
+        }
+    ],
+    "$defs": {
+        "manufacturerInfo": {
+            "title": "powerLineFilterManufacturerInfo",
+            "allOf": [
+                {
+                    "$ref": "./utils.json#/$defs/manufacturerInfoBase"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "datasheetInfo": {
+                            "$ref": "#/$defs/datasheetInfo"
+                        }
+                    },
+                    "required": [
+                        "datasheetInfo"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "datasheetInfo": {
+            "title": "powerLineFilterDatasheetInfo",
+            "description": "Everything read from the datasheet. Only `part` is required, so a partially sourced record still validates.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "part": {
+                    "$ref": "#/$defs/part"
+                },
+                "electrical": {
+                    "$ref": "#/$defs/electrical"
+                },
+                "thermal": {
+                    "$ref": "./utils.json#/$defs/thermal"
+                },
+                "mechanical": {
+                    "$ref": "./utils.json#/$defs/mechanical"
+                },
+                "provenance": {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/provenance"
+                }
+            },
+            "required": [
+                "part"
+            ]
+        },
+        "part": {
+            "title": "powerLineFilterPart",
+            "allOf": [
+                {
+                    "$ref": "./utils.json#/$defs/part"
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "electrical": {
+            "title": "powerLineFilterElectrical",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "ratedVoltageAC": {
+                    "description": "Rated AC voltage, RMS, in V, as printed (line to line for a three-phase filter, line to neutral for a single-phase one).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "ratedVoltageDC": {
+                    "description": "Rated DC voltage, in V.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "lineFrequency": {
+                    "description": "Rated mains frequency range, in Hz (minimum / maximum = the printed range, nominal = a single printed frequency).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "ratedCurrents": {
+                    "description": "Rated current per line at the stated ambient temperature, one entry per printed condition (sheets print e.g. 10 A at 40 °C and 8.5 A at 50 °C).",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/ratedCurrent"
+                    }
+                },
+                "insertionLossPoints": {
+                    "description": "Insertion loss vs frequency, in dB (positive), per mode and test system.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/insertionLossPoint"
+                    }
+                }
+            }
+        },
+        "ratedCurrent": {
+            "title": "powerLineFilterRatedCurrent",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "current"
+            ],
+            "properties": {
+                "current": {
+                    "description": "Rated current per line, RMS, in A.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "ambientTemperature": {
+                    "description": "Ambient temperature at which `current` is rated, in degrees Celsius. Absent = not stated.",
+                    "type": "number"
+                }
+            }
+        },
+        "insertionLossPoint": {
+            "title": "powerLineFilterInsertionLossPoint",
+            "description": "One insertion-loss point of a line filter. FAS-local because PEAS rfAttenuationPoint is closed and has no mode / test system.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "frequency": {
+                    "description": "Frequency (nominal) or range (minimum / maximum), in Hz.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "attenuation": {
+                    "description": "Insertion loss in dB (positive); minimum = guaranteed, nominal = typical.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "mode": {
+                    "description": "Common-mode (asymmetric) or differential-mode (symmetric) measurement.",
+                    "type": "string",
+                    "enum": [
+                        "commonMode",
+                        "differentialMode"
+                    ]
+                },
+                "system": {
+                    "description": "Source / load impedance of the CISPR 17 test system. Absent = not stated.",
+                    "type": "string",
+                    "enum": [
+                        "50Ohm/50Ohm",
+                        "0.1Ohm/100Ohm",
+                        "100Ohm/0.1Ohm"
+                    ]
+                }
+            },
+            "required": [
+                "frequency",
+                "attenuation",
+                "mode"
+            ]
+        }
+    }
+}
