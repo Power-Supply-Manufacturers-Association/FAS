@@ -8,8 +8,8 @@ FAS document is also a valid PEAS document under the `filter` discriminator. `$i
 
 Boundaries: simple 3-terminal feedthrough capacitors stay in [CAS](../CAS), filtered connectors
 in [CONAS](../CONAS), baluns in [MAS](../MAS), RF filters and antennas in [RFAS](../RFAS) (RF
-filters moved there on 2026-11-29, Alf's decision). The attenuation row both FAS families use
-(`rfAttenuationPoint`) is a PEAS type.
+filters moved there on 2026-11-29, Alf's decision). The signal-line attenuation row
+(`rfAttenuationPoint`) is a PEAS type; the power-line family has its own row, with mode and test system.
 
 ## Layout
 
@@ -30,8 +30,8 @@ scripts/validate.py               validation gate
 
 ## A part
 
-No filter part example exists yet: the power-line family's field set is provisional, and no
-signal-line sheet has been read. `examples/02_seed_signal_line_filter_requirement.json` and
+Signal-line filter records are in `TAS/data/filters.ndjson`; no power-line record exists yet and that
+family's field set is provisional. The examples here hold no filled part: `examples/02_seed_signal_line_filter_requirement.json` and
 `examples/03_seed_power_line_filter_requirement.json` are requirement seeds,
 `{"inputs": {...}, "filter": {"signalLineFilter": {}}}`.
 

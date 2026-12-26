@@ -18,8 +18,7 @@ is the empty pre-sourcing seed `{}`:
 
 Every FAS document is also a PEAS document under the `filter` discriminator; PEAS pins
 `inputs.designRequirements` to `https://psma.com/fas/inputs/designRequirements.json`. A catalogue
-record is `{"filter": {"<family>": {...}}}` in `TAS/data/filters.ndjson` (created when data is
-loaded). Boundaries: simple 3-terminal feedthrough capacitors stay CAS; filtered connectors stay
+record is `{"filter": {"<family>": {...}}}` in `TAS/data/filters.ndjson`. Boundaries: simple 3-terminal feedthrough capacitors stay CAS; filtered connectors stay
 CONAS; baluns are MAS; RF filters and antennas are RFAS (`{"rf": {"rfFilter" | "antenna": ...}}`).
 
 Each family object is `{manufacturerInfo, distributorsInfo, substitutesInfo}`, closed, or the

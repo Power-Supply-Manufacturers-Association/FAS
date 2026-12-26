@@ -33,11 +33,7 @@
                         },
                         "mode": {
                             "description": "Common- or differential-mode, for a line filter.",
-                            "type": "string",
-                            "enum": [
-                                "commonMode",
-                                "differentialMode"
-                            ]
+                            "$ref": "./utils.json#/$defs/attenuationMode"
                         }
                     },
                     "required": [

@@ -163,11 +163,7 @@
                 },
                 "mode": {
                     "description": "Common-mode (asymmetric) or differential-mode (symmetric) measurement.",
-                    "type": "string",
-                    "enum": [
-                        "commonMode",
-                        "differentialMode"
-                    ]
+                    "$ref": "./utils.json#/$defs/attenuationMode"
                 },
                 "system": {
                     "description": "Source / load impedance of the CISPR 17 test system. Absent = not stated.",
