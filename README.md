@@ -19,7 +19,7 @@ schemas/
   filter.json                     the part: exactly one family key or the empty seed
   powerLineFilter.json            family (provisional field set, see docs/schema.md)
   signalLineFilter.json           family
-  utils.json                      family enum, manufacturerInfoBase, part, thermal, mechanical
+  utils.json                      family enum, manufacturerInfoBase, thermal, mechanical
   inputs.json                     designRequirements + operating points
   inputs/designRequirements.json  PEAS designRequirementsBase + family + per-family requirement sub-object
   outputs.json                    attenuation per operating point (PEAS outputBase)

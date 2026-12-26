@@ -87,7 +87,7 @@
             "title": "powerLineFilterPart",
             "allOf": [
                 {
-                    "$ref": "./utils.json#/$defs/part"
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/datasheetInfoPartBase"
                 }
             ],
             "unevaluatedProperties": false

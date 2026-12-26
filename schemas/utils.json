@@ -16,53 +16,27 @@
         },
         "manufacturerInfoBase": {
             "title": "filterManufacturerInfoBase",
-            "description": "The PEAS manufacturerInfo fields, by JSON pointer. Open base: each family composes it with its own datasheetInfo by allOf and seals the result once with unevaluatedProperties:false.",
-            "type": "object",
-            "properties": {
-                "name": {
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/name"
-                },
-                "reference": {
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/reference"
-                },
-                "status": {
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/status"
-                },
-                "description": {
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/description"
-                },
-                "orderCode": {
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/orderCode"
-                },
-                "orderableCodes": {
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/orderableCodes"
-                },
-                "datasheetUrl": {
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/datasheetUrl"
-                },
-                "family": {
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/family"
-                },
-                "series": {
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/series"
-                }
-            },
-            "required": [
-                "name"
-            ]
-        },
-        "part": {
-            "title": "filterPartBase",
-            "description": "PEAS datasheetInfoPartBase (partNumber, series, case, description). Open base: families seal it.",
+            "description": "PEAS manufacturerInfo without two of its keys: `provenance`, because the trail of a record is datasheetInfo.provenance, and `spiceModel`, which this module does not carry. Open base: each family composes it with its own datasheetInfo by allOf and seals the result once with unevaluatedProperties:false.",
             "allOf": [
                 {
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/datasheetInfoPartBase"
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "provenance": {
+                            "not": {}
+                        },
+                        "spiceModel": {
+                            "not": {}
+                        }
+                    }
                 }
             ]
         },
         "thermal": {
             "title": "filterThermal",
-            "description": "Operating temperature (PEAS datasheetInfoThermal), in degrees Celsius.",
+            "description": "Operating and storage temperature (PEAS datasheetInfoThermal), in degrees Celsius.",
             "allOf": [
                 {
                     "$ref": "https://psma.com/peas/utils.json#/$defs/datasheetInfoThermal"
@@ -72,23 +46,10 @@
         },
         "mechanical": {
             "title": "filterMechanical",
-            "description": "Body dimensions and weight (PEAS datasheetInfoMechanical: m, kg), plus the PEAS pinout and land pattern.",
+            "description": "Body dimensions, weight, pinout and land pattern (PEAS datasheetInfoMechanical: m, kg).",
             "allOf": [
                 {
                     "$ref": "https://psma.com/peas/utils.json#/$defs/datasheetInfoMechanical"
-                },
-                {
-                    "type": "object",
-                    "properties": {
-                        "pinout": {
-                            "description": "Per-terminal function map (shared PEAS type).",
-                            "$ref": "https://psma.com/peas/utils.json#/$defs/pinout"
-                        },
-                        "landPattern": {
-                            "description": "Manufacturer-recommended PCB land pattern (shared PEAS type).",
-                            "$ref": "https://psma.com/peas/utils.json#/$defs/landPattern"
-                        }
-                    }
                 }
             ],
             "unevaluatedProperties": false

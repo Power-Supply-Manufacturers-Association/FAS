@@ -23,16 +23,17 @@ CONAS; baluns are MAS; RF filters and antennas are RFAS (`{"rf": {"rfFilter" | "
 
 Each family object is `{manufacturerInfo, distributorsInfo, substitutesInfo}`, closed, or the
 empty kind-naming seed `{}` (e.g. `{"filter": {"signalLineFilter": {}}}`). `manufacturerInfo` is the PEAS
-manufacturerInfo fields (by pointer, `utils.json#/$defs/manufacturerInfoBase`, `name` required)
+manufacturerInfo (`utils.json#/$defs/manufacturerInfoBase`: all its fields except `spiceModel` and
+`provenance`, `name` required)
 plus a required `datasheetInfo`, sealed with `unevaluatedProperties: false`. `datasheetInfo` is
 closed with `part` required:
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `part` | PEAS `datasheetInfoPartBase` (`partNumber` required, `series`, `case`, `description`), sealed | **Yes** | Identity |
+| `part` | PEAS `datasheetInfoPartBase` (`partNumber` required, `series`, `case`, `description`, `aecQualification`), sealed | **Yes** | Identity |
 | `electrical` | family block (below) | No | Ratings and performance |
-| `thermal` | PEAS `datasheetInfoThermal` (`operatingTemperature`, °C), sealed | No | |
-| `mechanical` | PEAS `datasheetInfoMechanical` (m, kg) + PEAS `pinout`, `landPattern`, sealed | No | |
+| `thermal` | PEAS `datasheetInfoThermal` (`operatingTemperature`, `storageTemperature`, °C), sealed | No | |
+| `mechanical` | PEAS `datasheetInfoMechanical` (m, kg; `pinout` and `landPattern` included), sealed | No | |
 | `provenance` | PEAS `provenance` | No | Data-source trail |
 
 ## Units
