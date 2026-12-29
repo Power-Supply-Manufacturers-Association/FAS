@@ -32,6 +32,38 @@
                                 "standard": "IEC/EN 60939-2"
                             }
                         ],
+                        "approvals": [
+                            {
+                                "mark": "cURus",
+                                "certificateNumber": "E502193",
+                                "standards": [
+                                    {
+                                        "standard": "UL 60939-3"
+                                    },
+                                    {
+                                        "standard": "CSA C22.2 NO. 8-13"
+                                    }
+                                ]
+                            },
+                            {
+                                "mark": "VDE",
+                                "certificateNumber": "40048805",
+                                "standards": [
+                                    {
+                                        "standard": "IEC/EN 60939-2"
+                                    }
+                                ]
+                            },
+                            {
+                                "mark": "ENEC",
+                                "certificateNumber": "40048805",
+                                "standards": [
+                                    {
+                                        "standard": "IEC/EN 60939-2"
+                                    }
+                                ]
+                            }
+                        ],
                         "terminals": {
                             "line": {
                                 "type": "tab",
@@ -61,6 +93,30 @@
                                 "temperatureRise": 60
                             }
                         ],
+                        "currentDerating": {
+                            "temperature": [
+                                0,
+                                40,
+                                50,
+                                60,
+                                70,
+                                80,
+                                85,
+                                90,
+                                100
+                            ],
+                            "amplitude": [
+                                1,
+                                1,
+                                0.91,
+                                0.82,
+                                0.71,
+                                0.58,
+                                0.5,
+                                0.41,
+                                0
+                            ]
+                        },
                         "leakageCurrents": [
                             {
                                 "current": {
@@ -126,6 +182,11 @@
                             "maximum": 100
                         }
                     },
+                    "climaticCategory": {
+                        "lowerCategoryTemperature": -25,
+                        "upperCategoryTemperature": 100,
+                        "dampHeatDays": 21
+                    },
                     "mechanical": {
                         "weight": 0.138
                     },
@@ -136,7 +197,7 @@
                     "provenance": [
                         {
                             "source": "manufacturerDatasheet",
-                            "sourceName": "Würth Elektronik, WE-CLFS 810912006, revision 001.002, 2024-08-12, pages 1 and 2",
+                            "sourceName": "Würth Elektronik, WE-CLFS 810912006, revision 001.002, 2024-08-12, pages 1 to 3",
                             "verification": "valuesReadFromSource",
                             "verificationDate": "2026-12-29"
                         }

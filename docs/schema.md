@@ -76,6 +76,7 @@ Field list verified on 2026-12-29 against makers' documents (evidence below).
 | `ratedVoltageDC` | number | No | Rated DC voltage, in V. |
 | `lineFrequency` | `dimensionWithTolerance` | No | Rated mains frequency, in Hz: '50/60 Hz' and '50-60 Hz' are minimum 50, maximum 60; a single printed frequency is nominal. |
 | `ratedCurrents` | array of `ratedCurrent` | No | Rated current per line at the stated ambient temperature, one entry per printed condition (sheets print e.g. 10 A at 40 °C and 8.5 A at 50 °C). |
+| `currentDerating` | PEAS `deratingCurve`, `amplitude` 0 to 2 | No | Allowed current as a fraction of the rated current against temperature, from the printed derating curve: 1 = rated current, so a percent plot is divided by 100. The temperature is the temperature as printed: SCHURTER labels it ambient air temperature, Würth only 'Temperature'. An amplitude above 2 is rejected, because it is a percentage copied without dividing. |
 | `overloads` | array of `overload` | No | Thermal overload capability, one entry per printed condition. |
 | `leakageCurrents` | array of `leakageCurrent` | No | Earth leakage current, one entry per printed condition (TE prints one at 120 V / 60 Hz and one at 250 V / 50 Hz). |
 | `testVoltages` | array of `testVoltage` | No | Printed dielectric (hipot) test voltages, one entry per terminal pair and voltage type. |
@@ -150,7 +151,8 @@ The insertion-loss row is FAS-local because the closed PEAS `rfAttenuationPoint`
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `safetyStandards` | array of `complianceTarget` | No | Filter standards the document names for the part (e.g. 'IEC 60939', 'UL 1283', 'CSA C22.2 No.8'), as approved to or as designed to. It does not prove a certificate: approval marks and certificate numbers have no slot yet. |
+| `safetyStandards` | array of `complianceTarget` | No | Filter standards the document names for the part (e.g. 'IEC 60939', 'UL 1283', 'CSA C22.2 No.8'), as approved to or as designed to. It does not prove a certificate: an approval the part holds, with its mark and certificate number, goes in `approvals`. |
+| `approvals` | array of PEAS `approval` | No | Approvals the part holds, one entry per printed mark and certificate number ('cURus Approval E502193', 'VDE Approval 40048805'). A standard the part is only designed according to belongs in `safetyStandards` alone. Absent = no approval printed. |
 | `terminals` | `terminals` | No |  |
 | `fuseholderPoles` | integer | No | Power-entry module: number of fused poles of the built-in fuse holder (printed '1-pole' / '2-pole', or 'Single' / 'Dual'). Absent = none or not stated. |
 | `lineSwitchPoles` | integer | No | Power-entry module: number of poles of the built-in line switch (printed '2-pole' or 'DPST'). Absent = none or not stated. |
@@ -172,14 +174,28 @@ Terminal types: Terminal type. tab = tab connector, quick-connect or FASTON; wir
 `ambientTemperature` and `storageTemperature`, which stay in `thermal`. Mounting uses the PEAS `connectionType` in
 `mechanical.assemblyType`: `chassis` or `tht`. Weight is `mechanical.weight`.
 
+Two more blocks of the power-line `datasheetInfo`, beside `thermal`:
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `climaticCategory` | PEAS `climaticCategory` | No | Climatic category per IEC 60068-1 as printed ('25/100/21'). Not the operating temperature range, which stays in `thermal`. Absent = not stated. |
+| `reliability` | PEAS `reliabilityDeclaration` | No | Predicted MTBF as printed, in hours, with its standard ('MTBF > 200'000 h acc. to MIL-HB-217 F'). Absent = not stated. |
+
+Example 10 (SCHURTER FMBC NEO) uses all four shared PEAS types; its sheet prints them as:
+
+```json
+{"climaticCategory": {"lowerCategoryTemperature": -25, "upperCategoryTemperature": 100, "dampHeatDays": 21},
+ "approvals": [{"mark": "VDE", "certificateNumber": "40029853"}, {"mark": "UR", "certificateNumber": "E72928"}],
+ "reliability": {"mtbf": 200000, "mtbfIsMinimum": true, "standard": "MIL-HDBK-217F"},
+ "currentDerating": {"temperature": [0, 50, 100], "amplitude": [1, 1, 0]}}
+```
+
 ### Evidence
 
 Documents read: 41 TDK Electronics B84 sheets, 34 Würth Elektronik WE-CLFS sheets, 41 TE Connectivity (Corcom)
 product pages, 96 SCHURTER filter and power-entry sheets, and the parameter tables of 238 KEMET product pages. No
-Schaffner document was available. Examples 04 to 09 hold one real part per maker (two for TDK) and cite their page.
+Schaffner document was available. Examples 04 to 10 hold one real part per maker (two for TDK and SCHURTER) and cite their page.
 
-Printed, but without a slot, because the type would be shared with other modules and belongs in PEAS first: climatic
-category (IEC 60068-1), approval marks with certificate numbers, MTBF with its standard, current derating curve.
 Printed by one maker only and left out: trip current of the test voltage (Würth), rated voltage for IT mains (TDK),
 varistor data and protection class (SCHURTER). DIN-rail and panel snap-in mounting have no `connectionType` value.
 

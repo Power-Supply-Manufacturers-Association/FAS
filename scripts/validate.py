@@ -141,6 +141,10 @@ def check_power_line_filter(registry):
     point = {"frequency": {"nominal": 1e6}, "attenuation": {"nominal": -5}, "mode": "differentialMode"}
     hipot = {"between": "lineToEarth", "voltage": 2700, "voltageType": "dc", "duration": 2}
     over = {"currentRatio": 1.5, "duration": 180, "repetitionPeriod": 3600}
+    climate = {"lowerCategoryTemperature": -25, "upperCategoryTemperature": 100, "dampHeatDays": 21}
+    mtbf = {"mtbf": 200000, "mtbfIsMinimum": True, "standard": "MIL-HDBK-217F"}
+    vde = {"mark": "VDE", "certificateNumber": "40048805", "standards": [{"standard": "IEC/EN 60939-2"}]}
+    curve = {"temperature": [0, 40, 100], "amplitude": [1, 1, 0]}
 
     def elec(**k):
         return {"part": {"partNumber": "X1"}, "electrical": k}
@@ -153,6 +157,9 @@ def check_power_line_filter(registry):
 
     def env(**k):
         return {"part": {"partNumber": "X1"}, "environmental": k}
+
+    def sheet(**k):
+        return {"part": {"partNumber": "X1"}, **k}
 
     def without(d, key):
         return {k: x for k, x in d.items() if k != key}
@@ -181,6 +188,12 @@ def check_power_line_filter(registry):
         ("stud thread", line(type="threadedStud", threadSize="M4")),
         ("power-entry module", part(fuseholderPoles=1, lineSwitchPoles=2, safetyStandards=[{"standard": "UL 1283"}])),
         ("IP code and altitude", env(ipRating="IP20", altitudeMax=2000)),
+        ("climatic category", sheet(climaticCategory=climate)),
+        ("MTBF printed as a lower bound", sheet(reliability=mtbf)),
+        ("two approvals, one without a number", part(approvals=[vde, {"mark": "KEMA"}])),
+        ("current derating", elec(currentDerating=curve)),
+        ("current derating above 1", elec(currentDerating={**curve, "amplitude": [1.1, 1, 0]})),
+        ("current derating of exactly 2", elec(currentDerating={**curve, "amplitude": [2, 1, 0]})),
     ]
     bad = [
         ("unknown electrical key", elec(notAKey=1)),
@@ -239,6 +252,24 @@ def check_power_line_filter(registry):
         ("ambient temperature in environmental", env(ambientTemperature={"maximum": 85})),
         ("storage temperature in environmental", env(storageTemperature={"maximum": 85})),
         ("malformed IP code", env(ipRating="20")),
+        ("climatic category as text", sheet(climaticCategory="25/100/21")),
+        ("climatic category without its minus sign", sheet(climaticCategory={**climate, "lowerCategoryTemperature": 25})),
+        *((f"climatic category without {k}", sheet(climaticCategory=without(climate, k)))
+          for k in ("lowerCategoryTemperature", "upperCategoryTemperature")),
+        ("reliability without an MTBF", sheet(reliability=without(mtbf, "mtbf"))),
+        ("reliability standard as printed", sheet(reliability={**mtbf, "standard": "MIL-HB-217 F"})),
+        ("empty approvals", part(approvals=[])),
+        ("approvals not a list", part(approvals=vde)),
+        ("approval without a mark", part(approvals=[without(vde, "mark")])),
+        ("approval with an unknown mark", part(approvals=[{**vde, "mark": "CE"}])),
+        ("approval as text", part(approvals=["VDE 40048805"])),
+        ("current derating in percent", elec(currentDerating={**curve, "amplitude": [100, 100, 0]})),
+        ("current derating just above 2", elec(currentDerating={**curve, "amplitude": [2.01, 1, 0]})),
+        ("negative current derating", elec(currentDerating={**curve, "amplitude": [1, 1, -0.1]})),
+        *((f"current derating without {k}", elec(currentDerating=without(curve, k)))
+          for k in ("temperature", "amplitude")),
+        ("current derating with one point", elec(currentDerating={"temperature": [40], "amplitude": [1]})),
+        ("unknown current-derating key", elec(currentDerating={**curve, "unit": "%"})),
     ]
     errors = sum(report(f"powerLineFilter: {label}", v, inst) for label, inst in good)
     return errors + sum(expect_invalid(f"powerLineFilter: {label}", v, inst) for label, inst in bad)

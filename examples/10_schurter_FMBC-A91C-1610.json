@@ -1,0 +1,149 @@
+{
+    "inputs": {
+        "designRequirements": {
+            "name": "Three-phase chassis filter for a frequency converter, 16 A at 50 °C",
+            "family": "powerLineFilter",
+            "powerLineFilter": {
+                "minimumRatedVoltageAC": 480,
+                "minimumRatedCurrent": 16,
+                "ambientTemperature": 50
+            }
+        }
+    },
+    "filter": {
+        "powerLineFilter": {
+            "manufacturerInfo": {
+                "name": "SCHURTER",
+                "reference": "FMBC-A91C-1610",
+                "datasheetInfo": {
+                    "part": {
+                        "partNumber": "FMBC-A91C-1610",
+                        "series": "FMBC NEO",
+                        "description": "2-stage filter for 3-phase systems, 480 VAC, 16 A",
+                        "safetyStandards": [
+                            {
+                                "standard": "IEC 60939"
+                            },
+                            {
+                                "standard": "UL 1283"
+                            }
+                        ],
+                        "approvals": [
+                            {
+                                "mark": "VDE",
+                                "certificateNumber": "40029853"
+                            },
+                            {
+                                "mark": "UR",
+                                "certificateNumber": "E72928"
+                            }
+                        ],
+                        "terminals": {
+                            "line": {
+                                "type": "terminalBlock",
+                                "wireCrossSection": 6e-06
+                            },
+                            "load": {
+                                "type": "terminalBlock",
+                                "wireCrossSection": 6e-06
+                            }
+                        }
+                    },
+                    "electrical": {
+                        "configuration": "threePhase",
+                        "numberOfStages": 2,
+                        "ratedVoltageAC": 480,
+                        "lineFrequency": {
+                            "minimum": 50,
+                            "maximum": 60
+                        },
+                        "ratedCurrents": [
+                            {
+                                "current": 16,
+                                "ambientTemperature": 50
+                            },
+                            {
+                                "current": 12,
+                                "ambientTemperature": 75
+                            }
+                        ],
+                        "currentDerating": {
+                            "temperature": [
+                                0,
+                                50,
+                                100
+                            ],
+                            "amplitude": [
+                                1,
+                                1,
+                                0
+                            ]
+                        },
+                        "overloads": [
+                            {
+                                "currentRatio": 1.5,
+                                "duration": 60,
+                                "repetitionPeriod": 3600
+                            }
+                        ],
+                        "leakageCurrents": [
+                            {
+                                "current": {
+                                    "nominal": 0.0102
+                                },
+                                "voltage": 440,
+                                "frequency": 60
+                            }
+                        ],
+                        "testVoltages": [
+                            {
+                                "between": "lineToLine",
+                                "voltage": 2250,
+                                "voltageType": "dc",
+                                "duration": 2
+                            },
+                            {
+                                "between": "lineToEarth",
+                                "voltage": 2750,
+                                "voltageType": "dc",
+                                "duration": 2
+                            }
+                        ],
+                        "powerLoss": 4.9
+                    },
+                    "thermal": {
+                        "operatingTemperature": {
+                            "minimum": -25,
+                            "maximum": 100
+                        }
+                    },
+                    "climaticCategory": {
+                        "lowerCategoryTemperature": -25,
+                        "upperCategoryTemperature": 100,
+                        "dampHeatDays": 21
+                    },
+                    "reliability": {
+                        "mtbf": 200000,
+                        "mtbfIsMinimum": true,
+                        "standard": "MIL-HDBK-217F"
+                    },
+                    "mechanical": {
+                        "weight": 1.1,
+                        "assemblyType": "chassis"
+                    },
+                    "environmental": {
+                        "ipRating": "IP20"
+                    },
+                    "provenance": [
+                        {
+                            "source": "manufacturerDatasheet",
+                            "sourceName": "SCHURTER, FMBC NEO 3-Phase AC Filters / DC Filters, 2026-11-16, pages 1, 7 and 8",
+                            "verification": "valuesReadFromSource",
+                            "verificationDate": "2026-12-30"
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}
