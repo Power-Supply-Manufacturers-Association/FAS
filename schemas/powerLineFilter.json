@@ -3,7 +3,7 @@
     "$id": "https://psma.com/fas/powerLineFilter.json",
     "$comment": "SPDX-License-Identifier: MIT",
     "title": "powerLineFilter",
-    "description": "EMI power-line filter (an assembly of a common-mode choke, X and Y capacitors and usually a bleeder resistor, sold as one chassis / PCB / IEC-inlet module). PROVISIONAL: only the ratings every line-filter sheet prints are modelled here (rated AC / DC voltage, mains frequency, rated current vs ambient, insertion loss vs frequency per mode and test system). The rest of the drafted field list (line configuration, leakage current, hipot tests, choke inductance, X / Y capacitance, bleeder resistance, DC resistance, terminals, safety approvals, climatic category, MTBF, mounting type) was written from memory and is held back until it is checked against a fetched Schaffner and Würth datasheet; see docs/schema.md. No catalogue data is loaded before that check.",
+    "description": "EMI power-line filter: an assembly of common-mode chokes, X and Y capacitors and usually a bleeder resistor, sold as one chassis, PCB, DIN-rail or IEC-inlet module. The field list was checked on 2026-12-29 against TDK Electronics, Würth Elektronik, TE Connectivity (Corcom), SCHURTER and KEMET documents (evidence table in docs/schema.md); every value is stored as the document prints it. Printed facts that need a shared PEAS type first (climatic category, approval marks with certificate number, MTBF, current derating curve) have no slot here.",
     "type": "object",
     "additionalProperties": false,
     "properties": {
@@ -77,6 +77,19 @@
                 },
                 "provenance": {
                     "$ref": "https://psma.com/peas/utils.json#/$defs/provenance"
+                },
+                "environmental": {
+                    "title": "powerLineFilterEnvironmental",
+                    "description": "Ingress protection (IP code), altitude limit and vibration standard (PEAS environmentalQualification). Temperatures stay in `thermal`: ambientTemperature and storageTemperature are not accepted here.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/environmentalQualification",
+                    "properties": {
+                        "ambientTemperature": {
+                            "not": {}
+                        },
+                        "storageTemperature": {
+                            "not": {}
+                        }
+                    }
                 }
             },
             "required": [
@@ -88,6 +101,32 @@
             "allOf": [
                 {
                     "$ref": "https://psma.com/peas/utils.json#/$defs/datasheetInfoPartBase"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "safetyStandards": {
+                            "description": "Filter standards the document names for the part (e.g. 'IEC 60939', 'UL 1283', 'CSA C22.2 No.8'), as approved to or as designed to. It does not prove a certificate: approval marks and certificate numbers have no slot yet.",
+                            "type": "array",
+                            "minItems": 1,
+                            "items": {
+                                "$ref": "https://psma.com/peas/utils.json#/$defs/complianceTarget"
+                            }
+                        },
+                        "terminals": {
+                            "$ref": "#/$defs/terminals"
+                        },
+                        "fuseholderPoles": {
+                            "description": "Power-entry module: number of fused poles of the built-in fuse holder (printed '1-pole' / '2-pole', or 'Single' / 'Dual'). Absent = none or not stated.",
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "lineSwitchPoles": {
+                            "description": "Power-entry module: number of poles of the built-in line switch (printed '2-pole' or 'DPST'). Absent = none or not stated.",
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
                 }
             ],
             "unevaluatedProperties": false
@@ -97,8 +136,28 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+                "configuration": {
+                    "description": "Supply the filter is built for: singlePhase (1-phase, 2-line), threePhase (3-line), threePhaseNeutral (3-phase with neutral, 4-line), dc (sold for DC only). A single-phase filter that is also rated for DC is singlePhase with ratedVoltageDC.",
+                    "type": "string",
+                    "enum": [
+                        "singlePhase",
+                        "threePhase",
+                        "threePhaseNeutral",
+                        "dc"
+                    ]
+                },
+                "numberOfStages": {
+                    "description": "Number of filter stages, as printed.",
+                    "type": "integer",
+                    "minimum": 1
+                },
                 "ratedVoltageAC": {
-                    "description": "Rated AC voltage, RMS, in V, as printed (line to line for a three-phase filter, line to neutral for a single-phase one).",
+                    "description": "Rated AC voltage, RMS, in V. A single-phase filter prints one value (line to neutral). When a multi-phase document prints a pair such as '305/530 V AC' (TDK labels it [L–PE / L–L]), this is the higher, line-to-line value and the lower one goes to ratedVoltageACLineToEarth. A slash is not always such a pair: '520/760 VAC' (SCHURTER FMBC EP) lists two versions, each with its own rated voltage.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "ratedVoltageACLineToEarth": {
+                    "description": "Rated AC voltage from line to earth (or neutral), RMS, in V: the lower value of a printed pair such as 305/530 V AC [L–PE / L–L]. Needs ratedVoltageAC.",
                     "type": "number",
                     "exclusiveMinimum": 0
                 },
@@ -108,7 +167,7 @@
                     "exclusiveMinimum": 0
                 },
                 "lineFrequency": {
-                    "description": "Rated mains frequency range, in Hz (minimum / maximum = the printed range, nominal = a single printed frequency).",
+                    "description": "Rated mains frequency, in Hz: '50/60 Hz' and '50-60 Hz' are minimum 50, maximum 60; a single printed frequency is nominal.",
                     "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
                 },
                 "ratedCurrents": {
@@ -119,13 +178,83 @@
                         "$ref": "#/$defs/ratedCurrent"
                     }
                 },
+                "overloads": {
+                    "description": "Thermal overload capability, one entry per printed condition.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/overload"
+                    }
+                },
+                "leakageCurrents": {
+                    "description": "Earth leakage current, one entry per printed condition (TE prints one at 120 V / 60 Hz and one at 250 V / 50 Hz).",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/leakageCurrent"
+                    }
+                },
+                "testVoltages": {
+                    "description": "Printed dielectric (hipot) test voltages, one entry per terminal pair and voltage type.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/testVoltage"
+                    }
+                },
+                "inductances": {
+                    "description": "Chokes in the lines, one entry per printed value ('2 x 0.27 + 2 x 16 mH' is two entries).",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/inductance"
+                    }
+                },
+                "capacitancesX": {
+                    "description": "X capacitors (line to line), one entry per printed value.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/capacitance"
+                    }
+                },
+                "capacitancesY": {
+                    "description": "Y capacitors (line to earth), one entry per printed value. Absent for a version printed without Y capacitors.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/capacitance"
+                    }
+                },
+                "earthLineChoke": {
+                    "description": "Whether the filter has a choke in the earth line, as stated ('Ground Choke Option: No', 'Version with ground line choke'). Absent = not stated.",
+                    "type": "boolean"
+                },
+                "dischargeResistance": {
+                    "description": "Discharge (bleeder) resistor, in ohms.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "dcResistance": {
+                    "description": "DC resistance as printed, in ohms: nominal = Rtyp, maximum = max. Only stated per line if the document says so.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "powerLoss": {
+                    "description": "Power loss, in W, at the rated current unless the document says otherwise.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
                 "insertionLossPoints": {
-                    "description": "Insertion loss vs frequency, in dB (positive), per mode and test system.",
+                    "description": "Insertion loss vs frequency, in dB, per mode and test system. Negative only where the printed graph runs below 0 dB.",
                     "type": "array",
                     "items": {
                         "$ref": "#/$defs/insertionLossPoint"
                     }
                 }
+            },
+            "dependentRequired": {
+                "ratedVoltageACLineToEarth": [
+                    "ratedVoltageAC"
+                ]
             }
         },
         "ratedCurrent": {
@@ -144,6 +273,11 @@
                 "ambientTemperature": {
                     "description": "Ambient temperature at which `current` is rated, in degrees Celsius. Absent = not stated.",
                     "type": "number"
+                },
+                "temperatureRise": {
+                    "description": "Temperature-rise limit stated with the rated current, in K (e.g. '@ 40 °C / ΔT < 60 K'). Absent = not stated.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
                 }
             }
         },
@@ -158,11 +292,11 @@
                     "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
                 },
                 "attenuation": {
-                    "description": "Insertion loss in dB (positive); minimum = guaranteed, nominal = typical.",
+                    "description": "Insertion loss in dB; minimum = guaranteed, nominal = typical. Positive = attenuation; 0.1/100 ohm and 100/0.1 ohm curves can go below 0 dB.",
                     "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
                 },
                 "mode": {
-                    "description": "Common-mode (asymmetric) or differential-mode (symmetric) measurement.",
+                    "description": "Interference mode of the measurement.",
                     "$ref": "./utils.json#/$defs/attenuationMode"
                 },
                 "system": {
@@ -180,6 +314,271 @@
                 "attenuation",
                 "mode"
             ]
+        },
+        "terminals": {
+            "title": "powerLineFilterTerminals",
+            "description": "Terminals of each side. A document that prints one terminal type for the whole filter fills both sides.",
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+                "line": {
+                    "description": "Line (input, mains) side.",
+                    "$ref": "#/$defs/terminal"
+                },
+                "load": {
+                    "description": "Load (output, equipment) side.",
+                    "$ref": "#/$defs/terminal"
+                }
+            }
+        },
+        "terminal": {
+            "title": "powerLineFilterTerminal",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "type"
+            ],
+            "properties": {
+                "type": {
+                    "$ref": "#/$defs/terminalType"
+                },
+                "iecInletType": {
+                    "description": "IEC 60320 inlet type. Only with type iecInlet.",
+                    "type": "string",
+                    "enum": [
+                        "C8",
+                        "C14",
+                        "C18",
+                        "C20"
+                    ]
+                },
+                "tabWidth": {
+                    "description": "Tab width, in m (a 6.3 x 0.8 mm or 0.250 inch tab = 0.0063). Only with type tab.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "tabThickness": {
+                    "description": "Tab thickness, in m. Only with type tab.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "threadSize": {
+                    "description": "Metric thread of the stud, as printed (e.g. 'M4'). Only with type threadedStud.",
+                    "type": "string",
+                    "pattern": "^M[0-9]+$"
+                },
+                "wireCrossSection": {
+                    "description": "Terminal (largest conductor) cross-section, in m^2 (a printed 4 mm² = 4e-6).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                }
+            },
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "iecInlet"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "else": {
+                        "properties": {
+                            "iecInletType": {
+                                "not": {}
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "tab"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "else": {
+                        "properties": {
+                            "tabWidth": {
+                                "not": {}
+                            },
+                            "tabThickness": {
+                                "not": {}
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "threadedStud"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "else": {
+                        "properties": {
+                            "threadSize": {
+                                "not": {}
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "terminalType": {
+            "title": "powerLineFilterTerminalType",
+            "description": "Terminal type. tab = tab connector, quick-connect or FASTON; wireLead; threadedStud = stud, or bolt and nut; terminalBlock = finger-safe terminals, screw clamps or terminal block; springClamp = spring cage terminal; busbar = busbar or copper bar; pcbPin = pin soldered into a board; solder = solder lug; iecInlet = IEC 60320 appliance inlet.",
+            "type": "string",
+            "enum": [
+                "tab",
+                "wireLead",
+                "threadedStud",
+                "terminalBlock",
+                "springClamp",
+                "busbar",
+                "pcbPin",
+                "solder",
+                "iecInlet"
+            ]
+        },
+        "overload": {
+            "title": "powerLineFilterOverload",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "currentRatio",
+                "duration"
+            ],
+            "properties": {
+                "currentRatio": {
+                    "description": "Overload current as a multiple of the rated current (1.5 = '1.5 x IR').",
+                    "type": "number",
+                    "exclusiveMinimum": 1
+                },
+                "duration": {
+                    "description": "Allowed duration, in s.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "repetitionPeriod": {
+                    "description": "Period in which the overload may occur once, in s ('per hour' = 3600). Absent = not stated.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                }
+            }
+        },
+        "leakageCurrent": {
+            "title": "powerLineFilterLeakageCurrent",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "current"
+            ],
+            "properties": {
+                "current": {
+                    "description": "Leakage current, in A: maximum = printed as Max. or '<', nominal = printed as typical or without either word. 0 is a valid printed value (no Y capacitor).",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "voltage": {
+                    "description": "Test voltage, RMS, in V. Absent = not printed as one number (e.g. 'at VR' of a three-phase filter).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "frequency": {
+                    "description": "Test frequency, in Hz. Absent = not stated.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                }
+            }
+        },
+        "testVoltage": {
+            "title": "powerLineFilterTestVoltage",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "between",
+                "voltage",
+                "voltageType"
+            ],
+            "properties": {
+                "between": {
+                    "description": "Terminals the voltage is applied to: lineToLine ('line/line', 'L-L'), lineToNeutral ('L-N'), lineToEarth ('lines/case', 'L/N-PE', 'L-PE'), neutralToEarth ('N-PE', printed on its own).",
+                    "type": "string",
+                    "enum": [
+                        "lineToLine",
+                        "lineToNeutral",
+                        "lineToEarth",
+                        "neutralToEarth"
+                    ]
+                },
+                "voltage": {
+                    "description": "Test voltage, in V (RMS when ac).",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "voltageType": {
+                    "type": "string",
+                    "enum": [
+                        "ac",
+                        "dc"
+                    ]
+                },
+                "duration": {
+                    "description": "Test duration, in s. Absent = not stated.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                }
+            }
+        },
+        "inductance": {
+            "title": "powerLineFilterInductance",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "inductance"
+            ],
+            "properties": {
+                "inductance": {
+                    "description": "Inductance of one winding, in H, with the printed tolerance.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "count": {
+                    "description": "Number of windings of this value the document prints ('2 x ...'). Absent = not stated.",
+                    "type": "integer",
+                    "minimum": 1
+                }
+            }
+        },
+        "capacitance": {
+            "title": "powerLineFilterCapacitance",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "capacitance"
+            ],
+            "properties": {
+                "capacitance": {
+                    "description": "Capacitance of one capacitor, in F, with the printed tolerance.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "count": {
+                    "description": "Number of capacitors of this value the document prints ('2 x ...'). Absent = not stated.",
+                    "type": "integer",
+                    "minimum": 1
+                }
+            }
         }
     }
 }

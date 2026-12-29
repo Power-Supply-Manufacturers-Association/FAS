@@ -1,0 +1,80 @@
+{
+    "inputs": {
+        "designRequirements": {
+            "name": "Single-phase PCB filter, 10 A",
+            "family": "powerLineFilter",
+            "powerLineFilter": {
+                "minimumRatedVoltageAC": 250,
+                "minimumRatedCurrent": 10,
+                "ambientTemperature": 40
+            }
+        }
+    },
+    "filter": {
+        "powerLineFilter": {
+            "manufacturerInfo": {
+                "name": "TE Connectivity",
+                "reference": "6609064-4",
+                "datasheetInfo": {
+                    "part": {
+                        "partNumber": "6609064-4",
+                        "series": "Corcom",
+                        "description": "10 A Single Phase Filter, PCB Pin Input, PCB Pins .025\" Square Output, 250 VAC, Corcom EOP, Single Phase Filters",
+                        "terminals": {
+                            "line": {
+                                "type": "pcbPin"
+                            },
+                            "load": {
+                                "type": "pcbPin"
+                            }
+                        }
+                    },
+                    "electrical": {
+                        "configuration": "singlePhase",
+                        "ratedVoltageAC": 250,
+                        "ratedCurrents": [
+                            {
+                                "current": 10
+                            }
+                        ],
+                        "leakageCurrents": [
+                            {
+                                "current": {
+                                    "maximum": 0.00025
+                                },
+                                "voltage": 120,
+                                "frequency": 60
+                            },
+                            {
+                                "current": {
+                                    "maximum": 0.00042
+                                },
+                                "voltage": 250,
+                                "frequency": 50
+                            }
+                        ],
+                        "earthLineChoke": false
+                    },
+                    "thermal": {
+                        "operatingTemperature": {
+                            "minimum": -10,
+                            "maximum": 40
+                        }
+                    },
+                    "mechanical": {
+                        "assemblyType": "tht"
+                    },
+                    "provenance": [
+                        {
+                            "source": "manufacturerParametric",
+                            "sourceName": "TE Connectivity product page 6609064-4, section Features",
+                            "sourceUrl": "https://www.te.com/en/product-6609064-4.html",
+                            "verification": "valuesReadFromSource",
+                            "verificationDate": "2026-12-29"
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}

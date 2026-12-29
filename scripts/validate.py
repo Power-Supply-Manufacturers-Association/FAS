@@ -133,6 +133,117 @@ def check_shared_bases(registry):
     return errors
 
 
+def check_power_line_filter(registry):
+    """One accepted and one rejected document per rule of the power-line-filter field list."""
+    v = Draft202012Validator({"$ref": "https://psma.com/fas/powerLineFilter.json#/$defs/datasheetInfo"},
+                             registry=registry)
+    amp, ohm = {"nominal": 1e-3}, {"nominal": 1.0}
+    point = {"frequency": {"nominal": 1e6}, "attenuation": {"nominal": -5}, "mode": "differentialMode"}
+    hipot = {"between": "lineToEarth", "voltage": 2700, "voltageType": "dc", "duration": 2}
+    over = {"currentRatio": 1.5, "duration": 180, "repetitionPeriod": 3600}
+
+    def elec(**k):
+        return {"part": {"partNumber": "X1"}, "electrical": k}
+
+    def part(**k):
+        return {"part": {"partNumber": "X1", **k}}
+
+    def line(**k):
+        return part(terminals={"line": k})
+
+    def env(**k):
+        return {"part": {"partNumber": "X1"}, "environmental": k}
+
+    def without(d, key):
+        return {k: x for k, x in d.items() if k != key}
+
+    good = [
+        *((f"configuration {c}", elec(configuration=c))
+          for c in ("singlePhase", "threePhase", "threePhaseNeutral", "dc")),
+        ("line-to-line and line-to-earth voltage", elec(ratedVoltageAC=530, ratedVoltageACLineToEarth=305)),
+        ("rated current with its temperature rise", elec(ratedCurrents=[{"current": 6, "temperatureRise": 60}])),
+        ("overload", elec(overloads=[over])),
+        ("zero leakage current", elec(leakageCurrents=[{"current": {"nominal": 0}, "voltage": 250, "frequency": 50}])),
+        *((f"test voltage {b}", elec(testVoltages=[{**hipot, "between": b}]))
+          for b in ("lineToLine", "lineToNeutral", "lineToEarth", "neutralToEarth")),
+        ("test voltage ac", elec(testVoltages=[{**hipot, "voltageType": "ac"}])),
+        ("components", elec(inductances=[{"inductance": amp, "count": 2}, {"inductance": amp}],
+                            capacitancesX=[{"capacitance": amp, "count": 2}], capacitancesY=[{"capacitance": amp}],
+                            dischargeResistance=ohm, dcResistance=ohm, powerLoss=1.6, numberOfStages=2,
+                            earthLineChoke=True)),
+        *((f"insertion loss {m}", elec(insertionLossPoints=[{**point, "mode": m}]))
+          for m in ("commonMode", "differentialMode", "unsymmetrical")),
+        *((f"terminal {t}", line(type=t, wireCrossSection=4e-6))
+          for t in ("tab", "wireLead", "threadedStud", "terminalBlock", "springClamp", "busbar", "pcbPin",
+                    "solder", "iecInlet")),
+        *((f"IEC inlet {t}", line(type="iecInlet", iecInletType=t)) for t in ("C8", "C14", "C18", "C20")),
+        ("tab size", line(type="tab", tabWidth=0.0063, tabThickness=0.0008)),
+        ("stud thread", line(type="threadedStud", threadSize="M4")),
+        ("power-entry module", part(fuseholderPoles=1, lineSwitchPoles=2, safetyStandards=[{"standard": "UL 1283"}])),
+        ("IP code and altitude", env(ipRating="IP20", altitudeMax=2000)),
+    ]
+    bad = [
+        ("unknown electrical key", elec(notAKey=1)),
+        ("unknown configuration", elec(configuration="twoPhase")),
+        ("line-to-earth voltage alone", elec(ratedVoltageACLineToEarth=305)),
+        ("line-to-earth voltage 0", elec(ratedVoltageAC=530, ratedVoltageACLineToEarth=0)),
+        ("0 stages", elec(numberOfStages=0)),
+        ("temperature rise 0", elec(ratedCurrents=[{"current": 6, "temperatureRise": 0}])),
+        ("power loss 0", elec(powerLoss=0)),
+        ("earth-line choke as text", elec(earthLineChoke="No")),
+        ("discharge resistance as a bare number", elec(dischargeResistance=1e6)),
+        ("DC resistance as a bare number", elec(dcResistance=0.05)),
+        *((f"empty {k}", elec(**{k: []})) for k in ("overloads", "leakageCurrents", "testVoltages", "inductances",
+                                                     "capacitancesX", "capacitancesY")),
+        *((f"overload without {k}", elec(overloads=[without(over, k)])) for k in ("currentRatio", "duration")),
+        ("overload ratio 1", elec(overloads=[{**over, "currentRatio": 1}])),
+        ("overload duration 0", elec(overloads=[{**over, "duration": 0}])),
+        ("overload period 0", elec(overloads=[{**over, "repetitionPeriod": 0}])),
+        ("unknown overload key", elec(overloads=[{**over, "notAKey": 1}])),
+        ("leakage condition without a current", elec(leakageCurrents=[{"voltage": 250}])),
+        ("leakage voltage 0", elec(leakageCurrents=[{"current": amp, "voltage": 0}])),
+        ("leakage frequency 0", elec(leakageCurrents=[{"current": amp, "frequency": 0}])),
+        ("unknown leakage key", elec(leakageCurrents=[{"current": amp, "notAKey": 1}])),
+        *((f"test voltage without {k}", elec(testVoltages=[without(hipot, k)]))
+          for k in ("between", "voltage", "voltageType")),
+        ("test between unknown terminals", elec(testVoltages=[{**hipot, "between": "inputToOutput"}])),
+        ("test voltage type unknown", elec(testVoltages=[{**hipot, "voltageType": "impulse"}])),
+        ("test voltage 0", elec(testVoltages=[{**hipot, "voltage": 0}])),
+        ("test duration 0", elec(testVoltages=[{**hipot, "duration": 0}])),
+        ("unknown test-voltage key", elec(testVoltages=[{**hipot, "notAKey": 1}])),
+        ("inductance entry without a value", elec(inductances=[{"count": 2}])),
+        ("inductance count 0", elec(inductances=[{"inductance": amp, "count": 0}])),
+        ("unknown inductance key", elec(inductances=[{"inductance": amp, "notAKey": 1}])),
+        ("capacitance entry without a value", elec(capacitancesX=[{"count": 2}])),
+        ("capacitance count 0", elec(capacitancesY=[{"capacitance": amp, "count": 0}])),
+        ("unknown capacitance key", elec(capacitancesX=[{"capacitance": amp, "notAKey": 1}])),
+        ("unknown insertion-loss mode", elec(insertionLossPoints=[{**point, "mode": "mixed"}])),
+        ("empty terminals", part(terminals={})),
+        ("unknown terminals side", part(terminals={"line": {"type": "tab"}, "notAKey": {"type": "tab"}})),
+        ("terminal without a type", line(wireCrossSection=4e-6)),
+        ("unknown terminal type", line(type="magic")),
+        ("unknown terminal key", line(type="tab", notAKey=1)),
+        ("unknown IEC inlet type", line(type="iecInlet", iecInletType="C99")),
+        ("IEC inlet type on a tab", line(type="tab", iecInletType="C14")),
+        ("tab width on a wire lead", line(type="wireLead", tabWidth=0.0063)),
+        ("tab thickness on a wire lead", line(type="wireLead", tabThickness=0.0008)),
+        ("thread size on a tab", line(type="tab", threadSize="M4")),
+        ("thread size not metric", line(type="threadedStud", threadSize="4 mm")),
+        ("tab width 0", line(type="tab", tabWidth=0)),
+        ("tab thickness 0", line(type="tab", tabThickness=0)),
+        ("wire cross-section 0", line(type="terminalBlock", wireCrossSection=0)),
+        ("fuse holder with 0 poles", part(fuseholderPoles=0)),
+        ("line switch with 0 poles", part(lineSwitchPoles=0)),
+        ("empty safetyStandards", part(safetyStandards=[])),
+        ("safety standard as text", part(safetyStandards=["UL 1283"])),
+        ("ambient temperature in environmental", env(ambientTemperature={"maximum": 85})),
+        ("storage temperature in environmental", env(storageTemperature={"maximum": 85})),
+        ("malformed IP code", env(ipRating="20")),
+    ]
+    errors = sum(report(f"powerLineFilter: {label}", v, inst) for label, inst in good)
+    return errors + sum(expect_invalid(f"powerLineFilter: {label}", v, inst) for label, inst in bad)
+
+
 def main():
     registry = load_all()
     errors = 0
@@ -227,6 +338,9 @@ def main():
 
     # shared PEAS bases
     errors += check_shared_bases(registry)
+
+    # 6. power-line-filter field list
+    errors += check_power_line_filter(registry)
 
     print("\n" + ("PASS" if errors == 0 else f"FAIL ({errors} errors)"))
     sys.exit(1 if errors else 0)

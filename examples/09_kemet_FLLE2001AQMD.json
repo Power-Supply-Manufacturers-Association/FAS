@@ -1,0 +1,101 @@
+{
+    "inputs": {
+        "designRequirements": {
+            "name": "Single-phase chassis filter with wires, 1 A",
+            "family": "powerLineFilter",
+            "powerLineFilter": {
+                "minimumRatedVoltageAC": 300,
+                "minimumRatedCurrent": 1,
+                "ambientTemperature": 40
+            }
+        }
+    },
+    "filter": {
+        "powerLineFilter": {
+            "manufacturerInfo": {
+                "name": "KEMET",
+                "reference": "FLLE2001AQMD",
+                "datasheetInfo": {
+                    "part": {
+                        "partNumber": "FLLE2001AQMD",
+                        "series": "FLLE2-Q",
+                        "description": "Single Phase, Chassis Mount Filters",
+                        "safetyStandards": [
+                            {
+                                "standard": "IEC/EN 60939"
+                            }
+                        ],
+                        "terminals": {
+                            "line": {
+                                "type": "wireLead"
+                            },
+                            "load": {
+                                "type": "wireLead"
+                            }
+                        }
+                    },
+                    "electrical": {
+                        "configuration": "singlePhase",
+                        "ratedVoltageAC": 300,
+                        "ratedVoltageDC": 300,
+                        "lineFrequency": {
+                            "minimum": 50,
+                            "maximum": 60
+                        },
+                        "ratedCurrents": [
+                            {
+                                "current": 1,
+                                "ambientTemperature": 40
+                            }
+                        ],
+                        "leakageCurrents": [
+                            {
+                                "current": {
+                                    "maximum": 0.00037
+                                }
+                            }
+                        ],
+                        "testVoltages": [
+                            {
+                                "between": "lineToEarth",
+                                "voltage": 2250,
+                                "voltageType": "dc"
+                            },
+                            {
+                                "between": "lineToNeutral",
+                                "voltage": 1300,
+                                "voltageType": "dc"
+                            }
+                        ],
+                        "inductances": [
+                            {
+                                "inductance": {
+                                    "nominal": 0.012
+                                }
+                            }
+                        ]
+                    },
+                    "thermal": {
+                        "operatingTemperature": {
+                            "minimum": -25,
+                            "maximum": 100
+                        }
+                    },
+                    "mechanical": {
+                        "assemblyType": "chassis",
+                        "weight": 0.095
+                    },
+                    "provenance": [
+                        {
+                            "source": "manufacturerParametric",
+                            "sourceName": "KEMET product page FLLE2001AQMD (yageogroup.com), parameter table",
+                            "retrievedDate": "2026-12-12",
+                            "verification": "valuesReadFromSource",
+                            "verificationDate": "2026-12-29"
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}

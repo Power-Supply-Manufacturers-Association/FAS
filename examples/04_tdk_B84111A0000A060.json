@@ -1,0 +1,130 @@
+{
+    "inputs": {
+        "designRequirements": {
+            "name": "Single-phase chassis filter, 6 A",
+            "family": "powerLineFilter",
+            "powerLineFilter": {
+                "minimumRatedVoltageAC": 250,
+                "minimumRatedCurrent": 6,
+                "ambientTemperature": 40
+            }
+        }
+    },
+    "filter": {
+        "powerLineFilter": {
+            "manufacturerInfo": {
+                "name": "TDK Electronics",
+                "reference": "B84111A0000A060",
+                "datasheetInfo": {
+                    "part": {
+                        "partNumber": "B84111A0000A060",
+                        "series": "B84111A",
+                        "safetyStandards": [
+                            {
+                                "standard": "IEC 60939"
+                            },
+                            {
+                                "standard": "UL 1283"
+                            },
+                            {
+                                "standard": "CSA C22.2 No.8"
+                            }
+                        ],
+                        "terminals": {
+                            "line": {
+                                "type": "tab",
+                                "tabWidth": 0.0063,
+                                "tabThickness": 0.0008
+                            },
+                            "load": {
+                                "type": "tab",
+                                "tabWidth": 0.0063,
+                                "tabThickness": 0.0008
+                            }
+                        }
+                    },
+                    "electrical": {
+                        "configuration": "singlePhase",
+                        "ratedVoltageAC": 250,
+                        "ratedVoltageDC": 250,
+                        "lineFrequency": {
+                            "minimum": 50,
+                            "maximum": 60
+                        },
+                        "ratedCurrents": [
+                            {
+                                "current": 6,
+                                "ambientTemperature": 40
+                            }
+                        ],
+                        "leakageCurrents": [
+                            {
+                                "current": {
+                                    "nominal": 0.000369
+                                },
+                                "voltage": 250,
+                                "frequency": 50
+                            }
+                        ],
+                        "testVoltages": [
+                            {
+                                "between": "lineToLine",
+                                "voltage": 1414,
+                                "voltageType": "dc",
+                                "duration": 2
+                            },
+                            {
+                                "between": "lineToEarth",
+                                "voltage": 2700,
+                                "voltageType": "dc",
+                                "duration": 2
+                            }
+                        ],
+                        "inductances": [
+                            {
+                                "inductance": {
+                                    "nominal": 0.0018
+                                },
+                                "count": 2
+                            }
+                        ],
+                        "capacitancesX": [
+                            {
+                                "capacitance": {
+                                    "nominal": 1e-07
+                                },
+                                "count": 2
+                            }
+                        ],
+                        "capacitancesY": [
+                            {
+                                "capacitance": {
+                                    "nominal": 4.7e-09
+                                },
+                                "count": 2
+                            }
+                        ]
+                    },
+                    "thermal": {
+                        "operatingTemperature": {
+                            "minimum": -25,
+                            "maximum": 85
+                        }
+                    },
+                    "mechanical": {
+                        "weight": 0.11
+                    },
+                    "provenance": [
+                        {
+                            "source": "manufacturerDatasheet",
+                            "sourceName": "TDK Electronics, 2-line filters B84111A, April 2026, pages 2 to 4",
+                            "sourceUrl": "https://www.tdk-electronics.tdk.com/inf/30/db/emc_2014/B84111A.pdf",
+                            "verification": "valuesReadFromSource",
+                            "verificationDate": "2026-12-29"
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,148 @@
+{
+    "inputs": {
+        "designRequirements": {
+            "name": "Single-phase chassis filter, low leakage, 6 A",
+            "family": "powerLineFilter",
+            "powerLineFilter": {
+                "minimumRatedVoltageAC": 250,
+                "minimumRatedVoltageDC": 250,
+                "minimumRatedCurrent": 6,
+                "ambientTemperature": 40
+            }
+        }
+    },
+    "filter": {
+        "powerLineFilter": {
+            "manufacturerInfo": {
+                "name": "Würth Elektronik",
+                "reference": "810912006",
+                "datasheetInfo": {
+                    "part": {
+                        "partNumber": "810912006",
+                        "series": "WE-CLFS",
+                        "description": "WE-CLFS Line Filter Single-Stage Advanced",
+                        "safetyStandards": [
+                            {
+                                "standard": "UL 60939-3"
+                            },
+                            {
+                                "standard": "CSA C22.2 NO. 8-13"
+                            },
+                            {
+                                "standard": "IEC/EN 60939-2"
+                            }
+                        ],
+                        "terminals": {
+                            "line": {
+                                "type": "tab",
+                                "tabWidth": 0.0063,
+                                "tabThickness": 0.0008
+                            },
+                            "load": {
+                                "type": "tab",
+                                "tabWidth": 0.0063,
+                                "tabThickness": 0.0008
+                            }
+                        }
+                    },
+                    "electrical": {
+                        "configuration": "singlePhase",
+                        "numberOfStages": 1,
+                        "ratedVoltageAC": 250,
+                        "ratedVoltageDC": 250,
+                        "lineFrequency": {
+                            "minimum": 50,
+                            "maximum": 60
+                        },
+                        "ratedCurrents": [
+                            {
+                                "current": 6,
+                                "ambientTemperature": 40,
+                                "temperatureRise": 60
+                            }
+                        ],
+                        "leakageCurrents": [
+                            {
+                                "current": {
+                                    "nominal": 0.000259
+                                },
+                                "voltage": 250,
+                                "frequency": 50
+                            }
+                        ],
+                        "testVoltages": [
+                            {
+                                "between": "lineToEarth",
+                                "voltage": 2000,
+                                "voltageType": "ac",
+                                "duration": 2
+                            },
+                            {
+                                "between": "lineToNeutral",
+                                "voltage": 1075,
+                                "voltageType": "dc",
+                                "duration": 2
+                            }
+                        ],
+                        "inductances": [
+                            {
+                                "inductance": {
+                                    "minimum": 0.007,
+                                    "nominal": 0.01,
+                                    "maximum": 0.015
+                                }
+                            }
+                        ],
+                        "capacitancesX": [
+                            {
+                                "capacitance": {
+                                    "minimum": 2.97e-07,
+                                    "nominal": 3.3e-07,
+                                    "maximum": 3.63e-07
+                                }
+                            }
+                        ],
+                        "capacitancesY": [
+                            {
+                                "capacitance": {
+                                    "minimum": 2.64e-09,
+                                    "nominal": 3.3e-09,
+                                    "maximum": 3.96e-09
+                                }
+                            }
+                        ],
+                        "dischargeResistance": {
+                            "minimum": 900000,
+                            "nominal": 1000000,
+                            "maximum": 1100000
+                        },
+                        "dcResistance": {
+                            "maximum": 0.05
+                        }
+                    },
+                    "thermal": {
+                        "operatingTemperature": {
+                            "minimum": -25,
+                            "maximum": 100
+                        }
+                    },
+                    "mechanical": {
+                        "weight": 0.138
+                    },
+                    "environmental": {
+                        "altitudeMax": 2000,
+                        "vibrationStandard": "IEC 60068-2-6"
+                    },
+                    "provenance": [
+                        {
+                            "source": "manufacturerDatasheet",
+                            "sourceName": "Würth Elektronik, WE-CLFS 810912006, revision 001.002, 2024-08-12, pages 1 and 2",
+                            "verification": "valuesReadFromSource",
+                            "verificationDate": "2026-12-29"
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}

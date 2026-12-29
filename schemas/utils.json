@@ -56,11 +56,12 @@
         },
         "attenuationMode": {
             "title": "attenuationMode",
-            "description": "Interference mode an attenuation is measured or computed for: common mode (asymmetric, line to earth) or differential mode (symmetric, line to line).",
+            "description": "Interference mode an attenuation is measured or computed for: common mode (asymmetrical, all lines in parallel against earth), differential mode (symmetrical, line to line), or unsymmetrical (one line against earth, adjacent branches terminated).",
             "type": "string",
             "enum": [
                 "commonMode",
-                "differentialMode"
+                "differentialMode",
+                "unsymmetrical"
             ]
         }
     }

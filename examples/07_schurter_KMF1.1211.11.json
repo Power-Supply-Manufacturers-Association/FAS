@@ -1,0 +1,125 @@
+{
+    "inputs": {
+        "designRequirements": {
+            "name": "Power-entry module with filter, fuse holder and switch, 1 A",
+            "family": "powerLineFilter",
+            "powerLineFilter": {
+                "minimumRatedVoltageAC": 250,
+                "minimumRatedCurrent": 1,
+                "ambientTemperature": 40
+            }
+        }
+    },
+    "filter": {
+        "powerLineFilter": {
+            "manufacturerInfo": {
+                "name": "SCHURTER",
+                "reference": "KMF1.1211.11",
+                "datasheetInfo": {
+                    "part": {
+                        "partNumber": "KMF1.1211.11",
+                        "series": "KMF",
+                        "description": "Standard version, 1-pole fuse holder, 2-pole line switch, protection class I, with shield",
+                        "safetyStandards": [
+                            {
+                                "standard": "IEC 60939"
+                            },
+                            {
+                                "standard": "UL 1283"
+                            },
+                            {
+                                "standard": "CSA C22.2 no. 8"
+                            }
+                        ],
+                        "terminals": {
+                            "line": {
+                                "type": "iecInlet",
+                                "iecInletType": "C14"
+                            },
+                            "load": {
+                                "type": "tab",
+                                "tabWidth": 0.0048,
+                                "tabThickness": 0.0008
+                            }
+                        },
+                        "fuseholderPoles": 1,
+                        "lineSwitchPoles": 2
+                    },
+                    "electrical": {
+                        "configuration": "singlePhase",
+                        "ratedVoltageAC": 250,
+                        "lineFrequency": {
+                            "minimum": 50,
+                            "maximum": 60
+                        },
+                        "ratedCurrents": [
+                            {
+                                "current": 1,
+                                "ambientTemperature": 40
+                            }
+                        ],
+                        "leakageCurrents": [
+                            {
+                                "current": {
+                                    "maximum": 0.0005
+                                },
+                                "voltage": 250,
+                                "frequency": 60
+                            }
+                        ],
+                        "testVoltages": [
+                            {
+                                "between": "lineToNeutral",
+                                "voltage": 1700,
+                                "voltageType": "dc",
+                                "duration": 2
+                            },
+                            {
+                                "between": "lineToEarth",
+                                "voltage": 2700,
+                                "voltageType": "dc",
+                                "duration": 2
+                            }
+                        ],
+                        "inductances": [
+                            {
+                                "inductance": {
+                                    "nominal": 0.011
+                                },
+                                "count": 2
+                            }
+                        ],
+                        "capacitancesX": [
+                            {
+                                "capacitance": {
+                                    "nominal": 4.7e-08
+                                }
+                            }
+                        ],
+                        "capacitancesY": [
+                            {
+                                "capacitance": {
+                                    "nominal": 2.2e-09
+                                }
+                            }
+                        ]
+                    },
+                    "thermal": {
+                        "operatingTemperature": {
+                            "minimum": -25,
+                            "maximum": 85
+                        }
+                    },
+                    "provenance": [
+                        {
+                            "source": "manufacturerDatasheet",
+                            "sourceName": "SCHURTER, KMF Power Entry Modules with Line Filter, pages 1 and 4 to 6",
+                            "verification": "valuesReadFromSource",
+                            "verificationDate": "2026-12-29"
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}

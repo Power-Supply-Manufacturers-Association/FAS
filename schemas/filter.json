@@ -8,7 +8,7 @@
     "additionalProperties": false,
     "properties": {
         "powerLineFilter": {
-            "description": "EMI power-line filter (provisional field set, see powerLineFilter.json).",
+            "description": "EMI power-line filter.",
             "$ref": "./powerLineFilter.json"
         },
         "signalLineFilter": {

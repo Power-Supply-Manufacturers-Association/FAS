@@ -1,0 +1,115 @@
+{
+    "inputs": {
+        "designRequirements": {
+            "name": "Three-phase converter filter, 16 A",
+            "family": "powerLineFilter",
+            "powerLineFilter": {
+                "minimumRatedVoltageAC": 530,
+                "minimumRatedCurrent": 16,
+                "ambientTemperature": 50
+            }
+        }
+    },
+    "filter": {
+        "powerLineFilter": {
+            "manufacturerInfo": {
+                "name": "TDK Electronics",
+                "reference": "B84143D0016R127",
+                "datasheetInfo": {
+                    "part": {
+                        "partNumber": "B84143D0016R127",
+                        "series": "B84143D*R127",
+                        "safetyStandards": [
+                            {
+                                "standard": "UL 1283"
+                            },
+                            {
+                                "standard": "CSA C22.2 No.8"
+                            }
+                        ],
+                        "terminals": {
+                            "line": {
+                                "type": "terminalBlock",
+                                "wireCrossSection": 4e-06
+                            },
+                            "load": {
+                                "type": "terminalBlock",
+                                "wireCrossSection": 4e-06
+                            }
+                        }
+                    },
+                    "electrical": {
+                        "configuration": "threePhase",
+                        "ratedVoltageAC": 530,
+                        "ratedVoltageACLineToEarth": 305,
+                        "lineFrequency": {
+                            "minimum": 50,
+                            "maximum": 60
+                        },
+                        "ratedCurrents": [
+                            {
+                                "current": 16,
+                                "ambientTemperature": 50
+                            }
+                        ],
+                        "overloads": [
+                            {
+                                "currentRatio": 1.5,
+                                "duration": 180,
+                                "repetitionPeriod": 3600
+                            },
+                            {
+                                "currentRatio": 2.5,
+                                "duration": 30,
+                                "repetitionPeriod": 3600
+                            }
+                        ],
+                        "leakageCurrents": [
+                            {
+                                "current": {
+                                    "nominal": 0.0079
+                                },
+                                "frequency": 50
+                            }
+                        ],
+                        "testVoltages": [
+                            {
+                                "between": "lineToLine",
+                                "voltage": 2200,
+                                "voltageType": "dc",
+                                "duration": 2
+                            },
+                            {
+                                "between": "lineToEarth",
+                                "voltage": 2720,
+                                "voltageType": "dc",
+                                "duration": 2
+                            }
+                        ],
+                        "dcResistance": {
+                            "nominal": 0.0145
+                        }
+                    },
+                    "thermal": {
+                        "operatingTemperature": {
+                            "minimum": -25,
+                            "maximum": 100
+                        }
+                    },
+                    "mechanical": {
+                        "weight": 2.5
+                    },
+                    "provenance": [
+                        {
+                            "source": "manufacturerDatasheet",
+                            "sourceName": "TDK Electronics, 3-line filters B84143D*R127, November 2026, pages 2 to 5",
+                            "sourceUrl": "https://www.tdk-electronics.tdk.com/inf/30/db/emc_2014/B84143D_R127.pdf",
+                            "verification": "valuesReadFromSource",
+                            "verificationDate": "2026-12-29"
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}

@@ -17,23 +17,30 @@ filters moved there on 2026-11-29, Alf's decision). The signal-line attenuation 
 schemas/
   FAS.json                        root document {inputs, filter, outputs}
   filter.json                     the part: exactly one family key or the empty seed
-  powerLineFilter.json            family (provisional field set, see docs/schema.md)
+  powerLineFilter.json            family
   signalLineFilter.json           family
   utils.json                      family enum, manufacturerInfoBase, thermal, mechanical
   inputs.json                     designRequirements + operating points
   inputs/designRequirements.json  PEAS designRequirementsBase + family + per-family requirement sub-object
   outputs.json                    attenuation per operating point (PEAS outputBase)
 docs/schema.md                    field-by-field reference
-examples/*.json                   whole FAS documents (requirement seeds so far)
+examples/*.json                   whole FAS documents (two requirement seeds, six power-line-filter parts)
 scripts/validate.py               validation gate
 ```
 
 ## A part
 
-Signal-line filter records are in `TAS/data/filters.ndjson`; no power-line record exists yet and that
-family's field set is provisional. The examples here hold no filled part: `examples/02_seed_signal_line_filter_requirement.json` and
-`examples/03_seed_power_line_filter_requirement.json` are requirement seeds,
-`{"inputs": {...}, "filter": {"signalLineFilter": {}}}`.
+Signal-line filter records are in `TAS/data/filters.ndjson`; no power-line record is loaded yet. Examples `04` to `09`
+are real power-line filters (TDK, Würth, SCHURTER, TE, KEMET) with the page each value was read from. Examples `02` and
+`03` are requirement seeds, `{"inputs": {...}, "filter": {"signalLineFilter": {}}}`.
+
+```json
+{"filter": {"powerLineFilter": {"manufacturerInfo": {"name": "TDK Electronics", "reference": "B84111A0000A060",
+  "datasheetInfo": {"part": {"partNumber": "B84111A0000A060"},
+    "electrical": {"configuration": "singlePhase", "ratedVoltageAC": 250,
+      "ratedCurrents": [{"current": 6, "ambientTemperature": 40}],
+      "leakageCurrents": [{"current": {"nominal": 0.000369}, "voltage": 250, "frequency": 50}]}}}}}}
+```
 
 ## Units
 
