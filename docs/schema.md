@@ -79,6 +79,7 @@ Field list verified on 2026-12-29 against makers' documents (evidence below).
 | `currentDerating` | PEAS `deratingCurve`, `amplitude` 0 to 2 | No | Allowed current as a fraction of the rated current against temperature, from the printed derating curve: 1 = rated current, so a percent plot is divided by 100. The temperature is the temperature as printed: SCHURTER labels it ambient air temperature, Würth only 'Temperature'. An amplitude above 2 is rejected, because it is a percentage copied without dividing. |
 | `overloads` | array of `overload` | No | Thermal overload capability, one entry per printed condition. |
 | `leakageCurrents` | array of `leakageCurrent` | No | Earth leakage current, one entry per printed condition (TE prints one at 120 V / 60 Hz and one at 250 V / 50 Hz). |
+| `leakageCompensation` | `leakageCompensation` | No | Active leakage-current compensation. The block is present only on an active filter: one whose electronics measure the earth leakage current of the load and inject a compensating current ('active filter for leakage current compensation'). Absent = the document describes no active compensation. |
 | `testVoltages` | array of `testVoltage` | No | Printed dielectric (hipot) test voltages, one entry per terminal pair and voltage type. |
 | `inductances` | array of `inductance` | No | Chokes in the lines, one entry per printed value ('2 x 0.27 + 2 x 16 mH' is two entries). |
 | `capacitancesX` | array of `capacitance` | No | X capacitors (line to line), one entry per printed value. |
@@ -112,6 +113,25 @@ Field list verified on 2026-12-29 against makers' documents (evidence below).
 | `current` | `dimensionWithTolerance` | **Yes** | Leakage current, in A: maximum = printed as Max. or '<', nominal = printed as typical or without either word. 0 is a valid printed value (no Y capacitor). |
 | `voltage` | number | No | Test voltage, RMS, in V. Absent = not printed as one number (e.g. 'at VR' of a three-phase filter). |
 | `frequency` | number | No | Test frequency, in Hz. Absent = not stated. |
+
+`leakageCompensation` (closed). A filter with this block is active, one without it is not stated to be:
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `peakLoadLeakageCurrent` | `dimensionWithTolerance`, `maximum` required | **Yes** | Largest earth leakage current of the load that the filter can compensate, PEAK value, in A: 'Peak load side leakage current up to 1 A' is maximum 1. An RMS figure does not go here. |
+| `frequencyRange` | `dimensionWithTolerance`, `minimum` and `maximum` required | No | Frequency range of the load leakage current that is compensated, in Hz: '150 Hz … 30 kHz' is minimum 150, maximum 30000. Both ends are needed. |
+| `attenuation` | `dimensionWithTolerance` | No | Attenuation of the load leakage current inside `frequencyRange`, in dB, positive: 'more than 35 dB' is minimum 35 with excludeMinimum. Not the insertion loss of a CISPR 17 measurement, which goes in `insertionLossPoints`. Needs frequencyRange. |
+| `minimumOperatingVoltageAC` | number | No | Lowest AC mains voltage at which the compensation works, RMS, in V. Of a printed pair such as '208/360 V AC' [L–PE / L–L] this is the higher, line-to-line value, as in ratedVoltageAC. |
+| `minimumOperatingVoltageACLineToEarth` | number | No | Lowest AC mains voltage from line to earth at which the compensation works, RMS, in V: the lower value of a printed pair such as 208/360 V AC [L–PE / L–L]. Needs minimumOperatingVoltageAC. |
+
+Example 11 (TDK LeaXield B84233A1500R000) prints "Peak load side leakage current up to 1 A", "150 Hz … 30 kHz",
+"Attenuation of more than 35 dB is possible" and a minimum operating voltage of "208/360 V AC":
+
+```json
+{"leakageCompensation": {"peakLoadLeakageCurrent": {"maximum": 1}, "frequencyRange": {"minimum": 150, "maximum": 30000},
+  "attenuation": {"minimum": 35, "excludeMinimum": true},
+  "minimumOperatingVoltageAC": 360, "minimumOperatingVoltageACLineToEarth": 208}}
+```
 
 `testVoltages[]` items:
 
@@ -194,7 +214,11 @@ Example 10 (SCHURTER FMBC NEO) uses all four shared PEAS types; its sheet prints
 
 Documents read: 41 TDK Electronics B84 sheets, 34 Würth Elektronik WE-CLFS sheets, 41 TE Connectivity (Corcom)
 product pages, 96 SCHURTER filter and power-entry sheets, and the parameter tables of 238 KEMET product pages. No
-Schaffner document was available. Examples 04 to 10 hold one real part per maker (two for TDK and SCHURTER) and cite their page.
+Schaffner document was available. Examples 04 to 11 hold one real part per maker (three for TDK, two for SCHURTER) and cite their page.
+
+`leakageCompensation` was read on 2026-12-30 from the only two active-filter sheets available: TDK LeaXield
+B84233A1500R000 (3-line) and B84234A1500R000 (4-line). Both print the same values. Left out: the contactor connection
+(24 V DC / 250 V AC, 2 A, 4 mm²) and 'no external power supply needed'.
 
 Printed by one maker only and left out: trip current of the test voltage (Würth), rated voltage for IT mains (TDK),
 varistor data and protection class (SCHURTER). DIN-rail and panel snap-in mounting have no `connectionType` value.

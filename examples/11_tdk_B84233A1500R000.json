@@ -1,0 +1,117 @@
+{
+    "inputs": {
+        "designRequirements": {
+            "name": "Active leakage-current filter for a three-phase drive behind an RCD, 50 A",
+            "family": "powerLineFilter",
+            "powerLineFilter": {
+                "minimumRatedVoltageAC": 400,
+                "minimumRatedCurrent": 50,
+                "ambientTemperature": 50
+            }
+        }
+    },
+    "filter": {
+        "powerLineFilter": {
+            "manufacturerInfo": {
+                "name": "TDK Electronics",
+                "reference": "B84233A1500R000",
+                "family": "LeaXield",
+                "datasheetInfo": {
+                    "part": {
+                        "partNumber": "B84233A1500R000",
+                        "description": "3-line active filter for leakage current compensation",
+                        "terminals": {
+                            "line": {
+                                "type": "terminalBlock",
+                                "wireCrossSection": 1.6e-05
+                            },
+                            "load": {
+                                "type": "terminalBlock",
+                                "wireCrossSection": 1.6e-05
+                            }
+                        }
+                    },
+                    "electrical": {
+                        "configuration": "threePhase",
+                        "ratedVoltageAC": 530,
+                        "ratedVoltageACLineToEarth": 305,
+                        "lineFrequency": {
+                            "nominal": 50
+                        },
+                        "ratedCurrents": [
+                            {
+                                "current": 50,
+                                "ambientTemperature": 50
+                            }
+                        ],
+                        "overloads": [
+                            {
+                                "currentRatio": 1.5,
+                                "duration": 180,
+                                "repetitionPeriod": 3600
+                            },
+                            {
+                                "currentRatio": 2.5,
+                                "duration": 30,
+                                "repetitionPeriod": 3600
+                            }
+                        ],
+                        "leakageCompensation": {
+                            "peakLoadLeakageCurrent": {
+                                "maximum": 1
+                            },
+                            "frequencyRange": {
+                                "minimum": 150,
+                                "maximum": 30000
+                            },
+                            "attenuation": {
+                                "minimum": 35,
+                                "excludeMinimum": true
+                            },
+                            "minimumOperatingVoltageAC": 360,
+                            "minimumOperatingVoltageACLineToEarth": 208
+                        },
+                        "testVoltages": [
+                            {
+                                "between": "lineToLine",
+                                "voltage": 1770,
+                                "voltageType": "dc",
+                                "duration": 2
+                            },
+                            {
+                                "between": "lineToEarth",
+                                "voltage": 1500,
+                                "voltageType": "dc",
+                                "duration": 2
+                            }
+                        ],
+                        "dcResistance": {
+                            "nominal": 0.001
+                        }
+                    },
+                    "climaticCategory": {
+                        "lowerCategoryTemperature": -25,
+                        "upperCategoryTemperature": 100,
+                        "dampHeatDays": 21
+                    },
+                    "mechanical": {
+                        "weight": 1.7
+                    },
+                    "environmental": {
+                        "ipRating": "IP20"
+                    },
+                    "provenance": [
+                        {
+                            "source": "manufacturerDatasheet",
+                            "sourceName": "TDK Electronics, 3-line active filter LeaXield B84233A1500R000, March 2026, version 04, pages 2 to 4",
+                            "sourceUrl": "https://www.tdk-electronics.tdk.com/inf/30/db/emc_2014/b84233a1500r000.pdf",
+                            "retrievedDate": "2026-12-29",
+                            "verification": "valuesReadFromSource",
+                            "verificationDate": "2026-12-30"
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}

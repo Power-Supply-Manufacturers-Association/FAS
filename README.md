@@ -24,14 +24,15 @@ schemas/
   inputs/designRequirements.json  PEAS designRequirementsBase + family + per-family requirement sub-object
   outputs.json                    attenuation per operating point (PEAS outputBase)
 docs/schema.md                    field-by-field reference
-examples/*.json                   whole FAS documents (two requirement seeds, seven power-line-filter parts)
+examples/*.json                   whole FAS documents (two requirement seeds, eight power-line-filter parts)
 scripts/validate.py               validation gate
 ```
 
 ## A part
 
-Signal-line filter records are in `TAS/data/filters.ndjson`; no power-line record is loaded yet. Examples `04` to `10`
-are real power-line filters (TDK, Würth, SCHURTER, TE, KEMET) with the page each value was read from. Examples `02` and
+Signal-line and power-line filter records are in `TAS/data/filters.ndjson`. Examples `04` to `11`
+are real power-line filters (TDK, Würth, SCHURTER, TE, KEMET) with the page each value was read from; `11` is an
+active filter and carries `electrical.leakageCompensation`. Examples `02` and
 `03` are requirement seeds, `{"inputs": {...}, "filter": {"signalLineFilter": {}}}`.
 
 ```json

@@ -146,6 +146,10 @@ def check_power_line_filter(registry):
     vde = {"mark": "VDE", "certificateNumber": "40048805", "standards": [{"standard": "IEC/EN 60939-2"}]}
     curve = {"temperature": [0, 40, 100], "amplitude": [1, 1, 0]}
 
+    comp = {"peakLoadLeakageCurrent": {"maximum": 1}, "frequencyRange": {"minimum": 150, "maximum": 30000},
+            "attenuation": {"minimum": 35, "excludeMinimum": True},
+            "minimumOperatingVoltageAC": 360, "minimumOperatingVoltageACLineToEarth": 208}
+
     def elec(**k):
         return {"part": {"partNumber": "X1"}, "electrical": k}
 
@@ -171,6 +175,11 @@ def check_power_line_filter(registry):
         ("rated current with its temperature rise", elec(ratedCurrents=[{"current": 6, "temperatureRise": 60}])),
         ("overload", elec(overloads=[over])),
         ("zero leakage current", elec(leakageCurrents=[{"current": {"nominal": 0}, "voltage": 250, "frequency": 50}])),
+        ("active leakage compensation", elec(leakageCompensation=comp)),
+        ("active leakage compensation, peak current only",
+         elec(leakageCompensation={"peakLoadLeakageCurrent": {"maximum": 1}})),
+        ("active filter that also states its own leakage",
+         elec(leakageCurrents=[{"current": amp}], leakageCompensation=comp)),
         *((f"test voltage {b}", elec(testVoltages=[{**hipot, "between": b}]))
           for b in ("lineToLine", "lineToNeutral", "lineToEarth", "neutralToEarth")),
         ("test voltage ac", elec(testVoltages=[{**hipot, "voltageType": "ac"}])),
@@ -217,6 +226,24 @@ def check_power_line_filter(registry):
         ("leakage voltage 0", elec(leakageCurrents=[{"current": amp, "voltage": 0}])),
         ("leakage frequency 0", elec(leakageCurrents=[{"current": amp, "frequency": 0}])),
         ("unknown leakage key", elec(leakageCurrents=[{"current": amp, "notAKey": 1}])),
+        ("leakage compensation as a flag", elec(leakageCompensation=True)),
+        ("leakage compensation without its peak current",
+         elec(leakageCompensation=without(comp, "peakLoadLeakageCurrent"))),
+        ("unknown leakage-compensation key", elec(leakageCompensation={**comp, "notAKey": 1})),
+        ("peak load leakage current as a bare number", elec(leakageCompensation={**comp, "peakLoadLeakageCurrent": 1})),
+        ("peak load leakage current without a maximum",
+         elec(leakageCompensation={**comp, "peakLoadLeakageCurrent": {"nominal": 1}})),
+        ("compensation frequency range as a bare number", elec(leakageCompensation={**comp, "frequencyRange": 150})),
+        *((f"compensation frequency range without {k}",
+           elec(leakageCompensation={**comp, "frequencyRange": without(comp["frequencyRange"], k)}))
+          for k in ("minimum", "maximum")),
+        ("compensation attenuation as a bare number", elec(leakageCompensation={**comp, "attenuation": 35})),
+        ("compensation attenuation without its frequency range",
+         elec(leakageCompensation=without(comp, "frequencyRange"))),
+        *((f"{k} {v}", elec(leakageCompensation={**comp, k: v}))
+          for k in ("minimumOperatingVoltageAC", "minimumOperatingVoltageACLineToEarth") for v in (0, "360 V")),
+        ("minimum operating voltage to earth alone",
+         elec(leakageCompensation=without(comp, "minimumOperatingVoltageAC"))),
         *((f"test voltage without {k}", elec(testVoltages=[without(hipot, k)]))
           for k in ("between", "voltage", "voltageType")),
         ("test between unknown terminals", elec(testVoltages=[{**hipot, "between": "inputToOutput"}])),

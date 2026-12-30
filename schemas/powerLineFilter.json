@@ -3,7 +3,7 @@
     "$id": "https://psma.com/fas/powerLineFilter.json",
     "$comment": "SPDX-License-Identifier: MIT",
     "title": "powerLineFilter",
-    "description": "EMI power-line filter: an assembly of common-mode chokes, X and Y capacitors and usually a bleeder resistor, sold as one chassis, PCB, DIN-rail or IEC-inlet module. The field list was checked on 2026-12-29 against TDK Electronics, Würth Elektronik, TE Connectivity (Corcom), SCHURTER and KEMET documents (evidence table in docs/schema.md); every value is stored as the document prints it. Climatic category, approval marks with certificate number, MTBF and current derating curve are shared PEAS types.",
+    "description": "EMI power-line filter: an assembly of common-mode chokes, X and Y capacitors and usually a bleeder resistor, sold as one chassis, PCB, DIN-rail or IEC-inlet module. A module that actively compensates the earth leakage current of its load carries `electrical.leakageCompensation`. The field list was checked on 2026-12-29 against TDK Electronics, Würth Elektronik, TE Connectivity (Corcom), SCHURTER and KEMET documents (evidence table in docs/schema.md); every value is stored as the document prints it. Climatic category, approval marks with certificate number, MTBF and current derating curve are shared PEAS types.",
     "type": "object",
     "additionalProperties": false,
     "properties": {
@@ -220,6 +220,10 @@
                     "items": {
                         "$ref": "#/$defs/leakageCurrent"
                     }
+                },
+                "leakageCompensation": {
+                    "description": "Active leakage-current compensation. The block is present only on an active filter: one whose electronics measure the earth leakage current of the load and inject a compensating current ('active filter for leakage current compensation'). Absent = the document describes no active compensation.",
+                    "$ref": "#/$defs/leakageCompensation"
                 },
                 "testVoltages": {
                     "description": "Printed dielectric (hipot) test voltages, one entry per terminal pair and voltage type.",
@@ -528,6 +532,54 @@
                     "type": "number",
                     "exclusiveMinimum": 0
                 }
+            }
+        },
+        "leakageCompensation": {
+            "title": "powerLineFilterLeakageCompensation",
+            "description": "Ratings of the active leakage-current compensation. The filter's own earth leakage stays in `leakageCurrents`.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "peakLoadLeakageCurrent"
+            ],
+            "properties": {
+                "peakLoadLeakageCurrent": {
+                    "description": "Largest earth leakage current of the load that the filter can compensate, PEAK value, in A: 'Peak load side leakage current up to 1 A' is maximum 1. An RMS figure does not go here.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance",
+                    "required": [
+                        "maximum"
+                    ]
+                },
+                "frequencyRange": {
+                    "description": "Frequency range of the load leakage current that is compensated, in Hz: '150 Hz … 30 kHz' is minimum 150, maximum 30000. Both ends are needed.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance",
+                    "required": [
+                        "minimum",
+                        "maximum"
+                    ]
+                },
+                "attenuation": {
+                    "description": "Attenuation of the load leakage current inside `frequencyRange`, in dB, positive: 'more than 35 dB' is minimum 35 with excludeMinimum. Not the insertion loss of a CISPR 17 measurement, which goes in `insertionLossPoints`. Needs frequencyRange.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "minimumOperatingVoltageAC": {
+                    "description": "Lowest AC mains voltage at which the compensation works, RMS, in V. Of a printed pair such as '208/360 V AC' [L–PE / L–L] this is the higher, line-to-line value, as in ratedVoltageAC.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                },
+                "minimumOperatingVoltageACLineToEarth": {
+                    "description": "Lowest AC mains voltage from line to earth at which the compensation works, RMS, in V: the lower value of a printed pair such as 208/360 V AC [L–PE / L–L]. Needs minimumOperatingVoltageAC.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                }
+            },
+            "dependentRequired": {
+                "attenuation": [
+                    "frequencyRange"
+                ],
+                "minimumOperatingVoltageACLineToEarth": [
+                    "minimumOperatingVoltageAC"
+                ]
             }
         },
         "testVoltage": {
